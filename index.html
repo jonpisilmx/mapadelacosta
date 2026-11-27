@@ -429,7 +429,7 @@
           </h1>
         </div>
         <p class="text-xs sm:text-sm font-semibold text-[#2B5860] mt-1 leading-snug">
-          Toca el pin de Mazunte para abrir su ventana con restaurantes, playas, hospedaje y experiencias.
+          Toca cualquier destino en el mapa o el carrusel para ver sus detalles, tips y cómo llegar.
         </p>
       </div>
 
@@ -447,6 +447,29 @@
                 class="w-12 h-12 rounded-2xl bg-[#E86340] hover:bg-[#d55432] active:translate-y-0.5 border-2 border-[#173E44] shadow-[0_4px_0_#173E44] flex items-center justify-center text-lg font-extrabold text-white transition"
                 title="Centrar en Mazunte">
           ⌖
+        </button>
+        <button id="tipsTurtleBtn" type="button" aria-label="Abrir tips de viaje"
+                class="mt-1 px-2.5 py-2 rounded-2xl bg-[#FFF9ED] hover:bg-[#F7C744] active:translate-y-0.5 border-2 border-[#173E44] shadow-[0_4px_0_#173E44] flex flex-col items-center justify-center text-[#173E44] transition"
+                title="Ver tips">
+          <svg width="34" height="24" viewBox="0 0 64 46" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <!-- Aletas -->
+            <ellipse cx="18" cy="34" rx="7" ry="4" transform="rotate(-25 18 34)" fill="#5CB080" stroke="#173E44" stroke-width="2.4"/>
+            <ellipse cx="40" cy="34" rx="7" ry="4" transform="rotate(20 40 34)" fill="#5CB080" stroke="#173E44" stroke-width="2.4"/>
+            <!-- Colita -->
+            <path d="M 8 27 L 2 25 L 8 30 Z" fill="#5CB080" stroke="#173E44" stroke-width="2" stroke-linejoin="round"/>
+            <!-- Caparazón -->
+            <path d="M 9 28 C 9 12 45 12 45 28 Z" fill="#4B9B6E" stroke="#173E44" stroke-width="2.6" stroke-linejoin="round"/>
+            <path d="M 16 26 C 18 17 36 17 38 26" fill="none" stroke="#8AD6AA" stroke-width="2.2" stroke-linecap="round"/>
+            <line x1="27" y1="15" x2="27" y2="27" stroke="#173E44" stroke-width="1.8"/>
+            <!-- Borde inferior del caparazón -->
+            <rect x="7" y="27" width="40" height="4.5" rx="2.2" fill="#F7C744" stroke="#173E44" stroke-width="2.2"/>
+            <!-- Cabecita sonriente -->
+            <circle cx="52" cy="24" r="9.5" fill="#68C18E" stroke="#173E44" stroke-width="2.5"/>
+            <circle cx="54.5" cy="21.5" r="1.7" fill="#173E44"/>
+            <circle cx="56.5" cy="24.5" r="1.5" fill="#F28B7D" opacity="0.85"/>
+            <path d="M 49 26.5 Q 53 30 57.5 26" fill="none" stroke="#173E44" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+          <span class="font-display text-xs font-bold leading-none mt-1 tracking-wide">tips</span>
         </button>
       </div>
     </header>
@@ -471,7 +494,7 @@
       </div>
     </section>
 
-    <!-- Ventana emergente exclusiva de Mazunte -->
+    <!-- Ventana emergente dinámica para cada destino -->
     <div id="detailModalBackdrop"
          class="hidden fixed inset-0 z-40 bg-[#112B30]/60 backdrop-blur-[2px] flex items-end md:items-center justify-center p-0 md:p-6"
          role="dialog" aria-modal="true" aria-labelledby="modalTitle">
@@ -485,13 +508,15 @@
         <div class="px-5 pt-2 pb-4 border-b-2 border-[#173E44]/15 flex items-start justify-between gap-3 bg-[#FFFDF8]">
           <div class="min-w-0 flex-1">
             <div class="flex flex-wrap items-center gap-2 mb-1.5">
-              <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs sm:text-sm font-extrabold bg-[#F7C744] text-[#173E44] border border-[#173E44]">
-                📍 Destino principal
+              <span id="modalBadge" class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs sm:text-sm font-extrabold bg-[#F7C744] text-[#173E44] border border-[#173E44]">
+                📍 Destino
+              </span>
+              <span id="modalDistanceTag" class="hidden inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs sm:text-sm font-bold bg-[#E9F6F7] text-[#1B5E68] border border-[#173E44]/30">
               </span>
             </div>
 
             <h2 id="modalTitle" class="font-display text-2xl sm:text-[28px] font-bold text-[#173E44] leading-snug">
-              Mazunte
+              Destino
             </h2>
           </div>
 
@@ -502,7 +527,75 @@
         </div>
 
         <div id="modalBody" class="px-5 py-4 overflow-y-auto space-y-4 text-base text-[#173E44]">
-          <!-- Playas y mar -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Ventana emergente de Tips -->
+    <div id="tipsModalBackdrop"
+         class="hidden fixed inset-0 z-40 bg-[#112B30]/60 backdrop-blur-[2px] flex items-end md:items-center justify-center p-0 md:p-6"
+         role="dialog" aria-modal="true" aria-labelledby="tipsModalTitle">
+      <div id="tipsModalCard"
+           class="sheet-enter w-full md:max-w-xl max-h-[90vh] md:max-h-[86vh] bg-[#FFF9ED] border-t-4 md:border-4 border-[#173E44] rounded-t-3xl md:rounded-3xl shadow-[0_-8px_30px_rgba(0,0,0,0.28)] md:shadow-[0_12px_0_#173E44] flex flex-col overflow-hidden">
+
+        <div class="md:hidden pt-2.5 pb-1 flex justify-center">
+          <span class="w-14 h-1.5 rounded-full bg-[#173E44]/25"></span>
+        </div>
+
+        <div class="px-5 pt-2 pb-4 border-b-2 border-[#173E44]/15 flex items-center justify-between gap-3 bg-[#FFFDF8]">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="inline-flex items-center justify-center w-10 h-10 rounded-2xl bg-[#68C18E]/30 border-2 border-[#173E44] text-xl shrink-0">
+              🐢
+            </span>
+            <h2 id="tipsModalTitle" class="font-display text-2xl sm:text-[26px] font-bold text-[#173E44] leading-snug">
+              Tips para tu visita
+            </h2>
+          </div>
+
+          <button id="closeTipsModalBtn" type="button" aria-label="Cerrar tips"
+                  class="w-11 h-11 shrink-0 rounded-2xl bg-[#FFF9ED] hover:bg-[#F7C744] active:translate-y-0.5 border-2 border-[#173E44] shadow-[0_3px_0_#173E44] flex items-center justify-center text-xl font-black text-[#173E44] transition">
+            ✕
+          </button>
+        </div>
+
+        <div id="tipsModalBody" class="px-5 py-4 overflow-y-auto space-y-3.5 text-base text-[#173E44]">
+          <div class="p-4 rounded-2xl bg-[#E9F6F7] border border-[#173E44]/20">
+            <p class="text-sm sm:text-base leading-relaxed font-medium">
+              <span class="font-extrabold text-[#173E44]">1.</span> Las pasajeras o chiveras (pickups de redilas) no tienen paradas fijas. Sus precios van de los $15 a los $35 dependiendo la distancia. Su trayecto es de Pochutla a Zipolite y de regreso pasando por Ventanilla, San Agus y Zipolite. Las puedes tomar de las 7:00 a las 18:30
+            </p>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-[#FFF3D6] border border-[#173E44]/20">
+            <p class="text-sm sm:text-base leading-relaxed font-medium">
+              <span class="font-extrabold text-[#173E44]">2.</span> Los taxis no usan taxímetro, se negocia. Aprox por cada 10 minutos de camino cobran $150. En la noche son más caros.
+            </p>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-[#F3EBD8] border border-[#173E44]/20">
+            <p class="text-sm sm:text-base leading-relaxed font-medium">
+              <span class="font-extrabold text-[#173E44]">3.</span> Hay pocos cajeros en Mazunte y en temporada baja el efectivo escasea. Si vienes de Puerto o Huatulco ven preparado con un guardadito de efectivo.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const MAZUNTE_PIN_ITEM = {
+        id: 'mazunte',
+        label: 'Mazunte',
+        shortName: 'Mazunte',
+        emoji: '🌴',
+        badge: '📍 Destino principal',
+        pinTimeSummary: 'Ver guía completa de Mazunte',
+        x: 1295,
+        y: 452,
+        opensModal: true,
+        modalHtml: `
           <div class="p-4 rounded-2xl bg-[#E9F6F7] border border-[#173E44]/20 space-y-2">
             <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[#1B5E68]">
               🌊 Playas y oleaje
@@ -518,7 +611,6 @@
             </p>
           </div>
 
-          <!-- Restaurantes recomendados -->
           <div class="p-4 rounded-2xl bg-[#FFF3D6] border border-[#173E44]/20">
             <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[#9A6208] mb-2">
               🍽️ Restaurantes recomendados
@@ -537,7 +629,6 @@
             </ul>
           </div>
 
-          <!-- Hoteles y hostales -->
           <div class="p-4 rounded-2xl bg-[#F3EBD8] border border-[#173E44]/20">
             <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[#C44625] mb-1.5">
               🏨 Hoteles y hostales
@@ -552,43 +643,25 @@
               <li>Hotel Casa Ava</li>
               <li>Hotel Casa Mazunte Tierra Viva</li>
               <li>Hotel Villa Luna de Miel</li>
+              <li>Hotel Tortuguitas (contáctame para un descuento)</li>
               <li>Hostal Alma Turquesa</li>
             </ul>
           </div>
 
-          <!-- Experiencias -->
           <div class="p-4 rounded-2xl bg-[#E86340]/12 border-2 border-[#E86340]">
             <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[#C44625] mb-1.5">
               ✨ Experiencias (contáctame)
             </h3>
             <ul class="list-disc pl-5 space-y-1 text-sm sm:text-base leading-relaxed font-medium">
-              <li>Picnic en playa (mañana, tarde y nocturno)</li>
+              <li>Picnic en playa (genial para evento especial como cumpleaños)</li>
               <li>Paseo avistamiento de ballenas</li>
               <li>Paseo en Paddle Board</li>
             </ul>
           </div>
-        </div>
-      </div>
-    </div>
-  </main>
-
-  <script>
-    (function () {
-      'use strict';
-
-      const MAZUNTE_PIN_ITEM = {
-        id: 'mazunte',
-        label: 'Mazunte',
-        shortName: 'Mazunte',
-        emoji: '🌴',
-        badge: 'Destino',
-        pinTimeSummary: 'Ventana de información de Mazunte',
-        x: 1295,
-        y: 452,
-        opensModal: true
+        `
       };
 
-      // Pines de ruta de Oeste a Este (no abren ventana emergente)
+      // Pines de ruta de Oeste a Este con sus tarjetas informativas completas
       const ROUTE_PLACES = [
         {
           id: 'agua-blanca',
@@ -599,7 +672,41 @@
           pinTimeSummary: '35–45m auto · Taxi $660 · 2 pasajeras $50',
           x: 265,
           y: 355,
-          opensModal: false
+          opensModal: true,
+          modalHtml: `
+            <div class="p-4 rounded-2xl bg-[#E9F6F7] border border-[#173E44]/20 space-y-2">
+              <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[#1B5E68]">
+                🌊 Playa y atractivos
+              </h3>
+              <p class="text-sm sm:text-base leading-relaxed font-medium">
+                Playa amplia y tranquila famosa por sus pozas naturales de roca que se forman con la marea baja, ideales para relajarse sin olas fuertes.
+              </p>
+              <p class="text-sm sm:text-base leading-relaxed font-semibold text-[#173E44]">
+                Mar abierto con oleaje fuerte fuera de las pozas; excelente para comer mariscos frescos frente al mar.
+              </p>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-[#FFF3D6] border border-[#173E44]/20 space-y-1.5">
+              <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[#9A6208]">
+                🚐 Cómo llegar desde Mazunte
+              </h3>
+              <ul class="list-disc pl-5 space-y-1 text-sm sm:text-base leading-relaxed font-medium">
+                <li><strong>Tiempo:</strong> 35 a 45 minutos en auto hacia el poniente (rumbo a Puerto Escondido).</li>
+                <li><strong>Taxi directo:</strong> ~$660 MXN por viaje.</li>
+                <li><strong>Transporte público:</strong> 2 pasajeras/chiveras (~$50 MXN total), tomando transbordo en el crucero hacia Santa Elena / Agua Blanca.</li>
+              </ul>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-[#F3EBD8] border border-[#173E44]/20 space-y-1.5">
+              <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[#C44625]">
+                🍽️ Qué hacer y tips
+              </h3>
+              <ul class="list-disc pl-5 space-y-1 text-sm sm:text-base leading-relaxed font-medium">
+                <li>Probar ostiones, pescadillas y ceviches en las palapas rústicas a pie de arena.</li>
+                <li>Llevar efectivo suficiente, calzado acuático para caminar entre las rocas y sombrilla o gorra.</li>
+              </ul>
+            </div>
+          `
         },
         {
           id: 'ventanilla',
@@ -610,7 +717,40 @@
           pinTimeSummary: 'Taxi $200 · 1 pasajera $15 + 20m a pie',
           x: 565,
           y: 432,
-          opensModal: false
+          opensModal: true,
+          modalHtml: `
+            <div class="p-4 rounded-2xl bg-[#E9F6F7] border border-[#173E44]/20 space-y-2">
+              <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[#1B5E68]">
+                🌿 Reserva ecoturística y playa
+              </h3>
+              <p class="text-sm sm:text-base leading-relaxed font-medium">
+                Comunidad ecoturística reconocida por su laguna costera rodeada de manglares, hogar de cocodrilos de río, iguanas y gran variedad de aves.
+              </p>
+              <p class="text-sm sm:text-base leading-relaxed font-semibold text-[#173E44]">
+                Su playa es extensa, virgen y de oleaje fuerte (no apta para nadar, ideal para caminar y ver fauna).
+              </p>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-[#FFF3D6] border border-[#173E44]/20 space-y-1.5">
+              <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[#9A6208]">
+                🚐 Cómo llegar desde Mazunte
+              </h3>
+              <ul class="list-disc pl-5 space-y-1 text-sm sm:text-base leading-relaxed font-medium">
+                <li><strong>Taxi directo:</strong> ~$200 MXN (aprox. 10–15 minutos).</li>
+                <li><strong>Transporte público:</strong> 1 pasajera/chivera ($15 MXN) hasta el desvío de Ventanilla + caminata de ~20 minutos por terracería hasta la playa/cooperativa.</li>
+              </ul>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-[#F3EBD8] border border-[#173E44]/20 space-y-1.5">
+              <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[#C44625]">
+                🛶 Experiencias y tips
+              </h3>
+              <ul class="list-disc pl-5 space-y-1 text-sm sm:text-base leading-relaxed font-medium">
+                <li>Recorrido guiado en lancha de remos por el manglar con las cooperativas locales.</li>
+                <li>Visitar temprano por la mañana o al atardecer para mayor avistamiento de aves y menos calor; llevar repelente biodegradable.</li>
+              </ul>
+            </div>
+          `
         },
         {
           id: 'mermejita',
@@ -621,7 +761,40 @@
           pinTimeSummary: '~10m a pie · Camino empedrado rústico',
           x: 855,
           y: 448,
-          opensModal: false
+          opensModal: true,
+          modalHtml: `
+            <div class="p-4 rounded-2xl bg-[#E9F6F7] border border-[#173E44]/20 space-y-2">
+              <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[#1B5E68]">
+                🌊 Playa y ambiente
+              </h3>
+              <p class="text-sm sm:text-base leading-relaxed font-medium">
+                Playa larga de arena oscura y entorno salvaje ubicada justo al poniente de Punta Cometa. Es mucho más silenciosa y poco concurrida que el centro de Mazunte.
+              </p>
+              <p class="text-sm sm:text-base leading-relaxed font-semibold text-[#173E44]">
+                Oleaje muy fuerte y corrientes profundas: es una playa para contemplar el mar, caminar y ver puestas de sol, no para nadar.
+              </p>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-[#FFF3D6] border border-[#173E44]/20 space-y-1.5">
+              <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[#9A6208]">
+                🥾 Cómo llegar desde Mazunte
+              </h3>
+              <ul class="list-disc pl-5 space-y-1 text-sm sm:text-base leading-relaxed font-medium">
+                <li><strong>A pie:</strong> ~10 a 15 minutos caminando desde Playa Rinconcito por un camino empedrado y rústico que rodea la base del cerro.</li>
+                <li><strong>En auto/taxi:</strong> Acceso por el camino de terracería que sale de la parte alta de Mazunte.</li>
+              </ul>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-[#F3EBD8] border border-[#173E44]/20 space-y-1.5">
+              <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[#C44625]">
+                ✨ Tips para tu visita
+              </h3>
+              <ul class="list-disc pl-5 space-y-1 text-sm sm:text-base leading-relaxed font-medium">
+                <li>Uno de los mejores puntos de la zona para ver el atardecer y observar tortugas marinas desovando en temporada (con respeto y sin flash).</li>
+                <li>Casi no hay comercios ni alumbrado público: lleva agua, efectivo y linterna si regresas de noche.</li>
+              </ul>
+            </div>
+          `
         },
         {
           id: 'punta-cometa',
@@ -629,10 +802,42 @@
           shortName: 'Punta Cometa',
           emoji: '⛰️',
           badge: '4',
-          pinTimeSummary: '~20m cuesta arriba desde Saborita ($10)',
+          pinTimeSummary: '~20m cuesta arriba tomando como referencia el inico del camino al panteón ($10)',
           x: 1115,
           y: 385,
-          opensModal: false
+          opensModal: true,
+          modalHtml: `
+            <div class="p-4 rounded-2xl bg-[#E9F6F7] border border-[#173E44]/20 space-y-2">
+              <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[#1B5E68]">
+                ⛰️ Mirador natural
+              </h3>
+              <p class="text-sm sm:text-base leading-relaxed font-medium">
+                La península más saliente del Pacífico Sur mexicano. Ofrece vistas panorámicas de 180° hacia el océano, acantilados, Playa Mermejita y Mazunte.
+              </p>
+              <p class="text-sm sm:text-base leading-relaxed font-semibold text-[#173E44]">
+                Punto icónico para ver tanto el amanecer como el atardecer y avistar ballenas jorobadas entre diciembre y marzo.
+              </p>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-[#FFF3D6] border border-[#173E44]/20 space-y-1.5">
+              <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[#9A6208]">
+                🥾 Cómo llegar desde Mazunte
+              </h3>
+              <ul class="list-disc pl-5 space-y-1 text-sm sm:text-base leading-relaxed font-medium">
+                <li><strong>Sendero a pie:</strong> ~20 minutos de caminata cuesta arriba partiendo desde el extremo oeste de Playa Rinconcito (cuota comunitaria de ~$10 MXN).</li>
+              </ul>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-[#F3EBD8] border border-[#173E44]/20 space-y-1.5">
+              <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[#C44625]">
+                ✨ Tips para subir
+              </h3>
+              <ul class="list-disc pl-5 space-y-1 text-sm sm:text-base leading-relaxed font-medium">
+                <li>Usa tenis o sandalias con buen agarre (hay tramos de tierra y roca).</li>
+                <li>Llega al menos 30 minutos antes de la puesta de sol para encontrar buen lugar y lleva lámpara para bajar al anochecer. No mascotas, no drones, no bebidas</li>
+              </ul>
+            </div>
+          `
         },
         {
           id: 'san-agustinillo',
@@ -643,7 +848,41 @@
           pinTimeSummary: 'Taxi $100 · Pasajera $20 · 15m pie / 5m pasajera',
           x: 1555,
           y: 410,
-          opensModal: false
+          opensModal: true,
+          modalHtml: `
+            <div class="p-4 rounded-2xl bg-[#E9F6F7] border border-[#173E44]/20 space-y-2">
+              <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[#1B5E68]">
+                🌊 Playa y oleaje
+              </h3>
+              <p class="text-sm sm:text-base leading-relaxed font-medium">
+                Bahía acogedora dividida en tres secciones protegidas por formaciones rocosas. Es la playa vecina inmediata al oriente de Mazunte.
+              </p>
+              <p class="text-sm sm:text-base leading-relaxed font-semibold text-[#173E44]">
+                Oleaje más amigable que Mazunte y Zipolite: ideal para nadar, practicar bodyboard, surf para principiantes y pasear en lancha.
+              </p>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-[#FFF3D6] border border-[#173E44]/20 space-y-1.5">
+              <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[#9A6208]">
+                🚐 Cómo llegar desde Mazunte
+              </h3>
+              <ul class="list-disc pl-5 space-y-1 text-sm sm:text-base leading-relaxed font-medium">
+                <li><strong>A pie:</strong> ~15 minutos caminando por la banqueta de la carretera costera.</li>
+                <li><strong>Pasajera / chivera:</strong> ~$20 MXN (5 minutos de trayecto).</li>
+                <li><strong>Taxi:</strong> ~$100 MXN.</li>
+              </ul>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-[#F3EBD8] border border-[#173E44]/20 space-y-1.5">
+              <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[#C44625]">
+                🍽️ Qué disfrutar
+              </h3>
+              <ul class="list-disc pl-5 space-y-1 text-sm sm:text-base leading-relaxed font-medium">
+                <li>Comer pescado a la talla o mariscos frescos en sus restaurantes a pie de playa con camastros.</li>
+                <li>Renta de tablas de surf y salida de lanchas para avistamiento de tortugas, delfines y ballenas.</li>
+              </ul>
+            </div>
+          `
         },
         {
           id: 'zipolite',
@@ -654,7 +893,41 @@
           pinTimeSummary: 'Taxi $200 · Pasajera $20 · 10–15m auto',
           x: 1895,
           y: 332,
-          opensModal: false
+          opensModal: true,
+          modalHtml: `
+            <div class="p-4 rounded-2xl bg-[#E9F6F7] border border-[#173E44]/20 space-y-2">
+              <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[#1B5E68]">
+                🌊 Playa y ambiente
+              </h3>
+              <p class="text-sm sm:text-base leading-relaxed font-medium">
+                Famosa playa nudista/opcional de más de 1.5 km de arena dorada, ambiente bohemio, música en vivo, cafés y bares frente al mar.
+              </p>
+              <p class="text-sm sm:text-base leading-relaxed font-semibold text-[#173E44]">
+                Mar abierto con oleaje fuerte y corrientes de retorno; respeta siempre las banderas y recomendaciones de los salvavidas.
+              </p>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-[#FFF3D6] border border-[#173E44]/20 space-y-1.5">
+              <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[#9A6208]">
+                🚐 Cómo llegar desde Mazunte
+              </h3>
+              <ul class="list-disc pl-5 space-y-1 text-sm sm:text-base leading-relaxed font-medium">
+                <li><strong>Tiempo:</strong> 10 a 15 minutos en vehículo hacia el oriente.</li>
+                <li><strong>Pasajera / chivera:</strong> ~$20 MXN (ruta directa Pochutla–Zipolite pasando por Mazunte).</li>
+                <li><strong>Taxi:</strong> ~$200 MXN por viaje.</li>
+              </ul>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-[#F3EBD8] border border-[#173E44]/20 space-y-1.5">
+              <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[#C44625]">
+                ✨ Imperdibles y tips
+              </h3>
+              <ul class="list-disc pl-5 space-y-1 text-sm sm:text-base leading-relaxed font-medium">
+                <li>Caminar por el Adoquín (calle peatonal principal) con tiendas artesanales, restaurantes y coctelería.</li>
+                <li>Visitar el extremo poniente (más pequeño, rocoso y con ambiente relajado).</li>
+              </ul>
+            </div>
+          `
         },
         {
           id: 'panteon',
@@ -665,7 +938,41 @@
           pinTimeSummary: 'Taxi $300 · 2 pasajeras $50 · 10–15m auto',
           x: 2165,
           y: 262,
-          opensModal: false
+          opensModal: true,
+          modalHtml: `
+            <div class="p-4 rounded-2xl bg-[#E9F6F7] border border-[#173E44]/20 space-y-2">
+              <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[#1B5E68]">
+                🌊 Playa y oleaje
+              </h3>
+              <p class="text-sm sm:text-base leading-relaxed font-medium">
+                Ubicada en Puerto Ángel, es una bahía pequeña y resguardada rodeada de cerros rocosos y lanchas pesqueras.
+              </p>
+              <p class="text-sm sm:text-base leading-relaxed font-semibold text-[#173E44]">
+                Aguas muy tranquilas tipo alberca cuando hay buen clima: una de las mejores playas de toda la zona para nadar con niños, flotar y hacer snorkel en las orillas rocosas.
+              </p>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-[#FFF3D6] border border-[#173E44]/20 space-y-1.5">
+              <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[#9A6208]">
+                🚐 Cómo llegar desde Mazunte
+              </h3>
+              <ul class="list-disc pl-5 space-y-1 text-sm sm:text-base leading-relaxed font-medium">
+                <li><strong>Tiempo:</strong> 10 a 15 minutos en auto hacia Puerto Ángel.</li>
+                <li><strong>Taxi directo:</strong> ~$300 MXN.</li>
+                <li><strong>Transporte público:</strong> 2 pasajeras (~$50 MXN total), bajando hacia Puerto Ángel desde la carretera principal.</li>
+              </ul>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-[#F3EBD8] border border-[#173E44]/20 space-y-1.5">
+              <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[#C44625]">
+                🍽️ Qué hacer y tips
+              </h3>
+              <ul class="list-disc pl-5 space-y-1 text-sm sm:text-base leading-relaxed font-medium">
+                <li>Comer mariscos frescos a precios locales en las palapas de la playa y rentar equipo de snorkel o kayak.</li>
+                <li>Conecta por un andador peatonal costero con el muelle principal de Puerto Ángel.</li>
+              </ul>
+            </div>
+          `
         },
         {
           id: 'estacahuite',
@@ -676,7 +983,41 @@
           pinTimeSummary: 'Taxi $450 · 2 pasajeras $50 · 10–15m auto',
           x: 2405,
           y: 205,
-          opensModal: false
+          opensModal: true,
+          modalHtml: `
+            <div class="p-4 rounded-2xl bg-[#E9F6F7] border border-[#173E44]/20 space-y-2">
+              <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[#1B5E68]">
+                🤿 Playa y arrecife
+              </h3>
+              <p class="text-sm sm:text-base leading-relaxed font-medium">
+                Pequeña caleta de agua cristalina color esmeralda dividida por arrecifes rocosos justo pasando Puerto Ángel.
+              </p>
+              <p class="text-sm sm:text-base leading-relaxed font-semibold text-[#173E44]">
+                Oleaje suave y excelente visibilidad: considerada el mejor punto para practicar snorkel desde la orilla y ver peces de colores y coral.
+              </p>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-[#FFF3D6] border border-[#173E44]/20 space-y-1.5">
+              <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[#9A6208]">
+                🚐 Cómo llegar desde Mazunte
+              </h3>
+              <ul class="list-disc pl-5 space-y-1 text-sm sm:text-base leading-relaxed font-medium">
+                <li><strong>Tiempo:</strong> 10 a 15 minutos en auto pasando Puerto Ángel.</li>
+                <li><strong>Taxi directo:</strong> ~$450 MXN.</li>
+                <li><strong>Transporte público:</strong> 2 pasajeras (~$50 MXN total) rumbo a Puerto Ángel + corta caminata/bajada por escalinata a la caleta.</li>
+              </ul>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-[#F3EBD8] border border-[#173E44]/20 space-y-1.5">
+              <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[#C44625]">
+                ✨ Tips para tu visita
+              </h3>
+              <ul class="list-disc pl-5 space-y-1 text-sm sm:text-base leading-relaxed font-medium">
+                <li>Llega temprano (antes de las 11:00 a.m.) para disfrutar el agua más clara y asegurar mesa en una de las pocas palapas del lugar.</li>
+                <li>Lleva visor/snorkel y efectivo, ya que no hay cajeros ni señal estable en la caleta.</li>
+              </ul>
+            </div>
+          `
         }
       ];
 
@@ -710,6 +1051,11 @@
       const modalBackdrop = document.getElementById('detailModalBackdrop');
       const modalCard = document.getElementById('detailModalCard');
       const closeModalBtn = document.getElementById('closeModalBtn');
+
+      const tipsTurtleBtn = document.getElementById('tipsTurtleBtn');
+      const tipsModalBackdrop = document.getElementById('tipsModalBackdrop');
+      const tipsModalCard = document.getElementById('tipsModalCard');
+      const closeTipsModalBtn = document.getElementById('closeTipsModalBtn');
 
       let lastFocusedElement = null;
 
@@ -1095,14 +1441,14 @@
                 ${item.badge} · ${item.emoji}
               </span>
               <span class="text-xs font-bold text-[#2B5860]">
-                ${item.opensModal ? 'Info' : 'Costa'}
+                ${item.id === 'mazunte' ? 'Base' : 'Ver ficha'}
               </span>
             </div>
             <div class="mt-1.5 font-display text-base sm:text-lg font-bold text-[#173E44] truncate">
               ${item.shortName}
             </div>
             <div class="mt-0.5 text-xs sm:text-sm font-extrabold text-[#C44625] truncate">
-              ${item.opensModal ? '📍 Ver información de Mazunte' : `⏱️ ${item.pinTimeSummary}`}
+              ${item.id === 'mazunte' ? '📍 Ver información de Mazunte' : `⏱️ ${item.pinTimeSummary}`}
             </div>
           `;
 
@@ -1131,18 +1477,57 @@
           focusWorldPoint(item.x, item.y - 30, targetScale);
         }
 
-        // Únicamente el pin de Mazunte despliega ventana emergente
         if (item.opensModal) {
-          openMazunteModal();
+          openDestinationModal(item);
         }
       }
 
-      function openMazunteModal() {
+      function openDestinationModal(item) {
         lastFocusedElement = document.activeElement;
-        document.getElementById('modalBody').scrollTop = 0;
+        const modalTitleEl = document.getElementById('modalTitle');
+        const modalBadgeEl = document.getElementById('modalBadge');
+        const modalDistanceEl = document.getElementById('modalDistanceTag');
+        const modalBodyEl = document.getElementById('modalBody');
+
+        modalTitleEl.textContent = item.id === 'mazunte'
+          ? 'Mazunte'
+          : `${item.num}. ${item.shortName}`;
+
+        modalBadgeEl.textContent = item.id === 'mazunte'
+          ? '📍 Destino principal'
+          : `${item.emoji} Parada ${item.num} · Costa de Oaxaca`;
+
+        if (item.id === 'mazunte') {
+          modalDistanceEl.classList.add('hidden');
+          modalDistanceEl.textContent = '';
+        } else {
+          modalDistanceEl.classList.remove('hidden');
+          modalDistanceEl.textContent = `⏱️ ${item.pinTimeSummary}`;
+        }
+
+        modalBodyEl.innerHTML = item.modalHtml;
+        modalBodyEl.scrollTop = 0;
+
         state.isModalOpen = true;
         modalBackdrop.classList.remove('hidden');
         closeModalBtn.focus();
+      }
+
+      function openTipsModal() {
+        lastFocusedElement = document.activeElement;
+        document.getElementById('tipsModalBody').scrollTop = 0;
+        state.isModalOpen = true;
+        tipsModalBackdrop.classList.remove('hidden');
+        closeTipsModalBtn.focus();
+      }
+
+      function closeTipsModal() {
+        state.isModalOpen = false;
+        tipsModalBackdrop.classList.add('hidden');
+        if (lastFocusedElement && typeof lastFocusedElement.focus === 'function') {
+          lastFocusedElement.focus();
+          lastFocusedElement = null;
+        }
       }
 
       function closeDetailModal() {
@@ -1277,6 +1662,13 @@
         carousel.scrollBy({ left: 280, behavior: 'smooth' });
       });
 
+      tipsTurtleBtn.addEventListener('click', openTipsModal);
+      closeTipsModalBtn.addEventListener('click', closeTipsModal);
+      tipsModalBackdrop.addEventListener('click', (e) => {
+        if (e.target === tipsModalBackdrop) closeTipsModal();
+      });
+      tipsModalCard.addEventListener('click', (e) => e.stopPropagation());
+
       closeModalBtn.addEventListener('click', closeDetailModal);
       modalBackdrop.addEventListener('click', (e) => {
         if (e.target === modalBackdrop) closeDetailModal();
@@ -1284,7 +1676,13 @@
       modalCard.addEventListener('click', (e) => e.stopPropagation());
 
       document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && state.isModalOpen) closeDetailModal();
+        if (e.key === 'Escape' && state.isModalOpen) {
+          if (!tipsModalBackdrop.classList.contains('hidden')) {
+            closeTipsModal();
+          } else {
+            closeDetailModal();
+          }
+        }
       });
 
       window.addEventListener('resize', applyTransform);
