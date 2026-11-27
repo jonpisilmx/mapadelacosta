@@ -364,20 +364,29 @@
             <circle cx="0" cy="0" r="11" fill="#F7C744" stroke="#173E44" stroke-width="2.2" />
           </g>
 
-          <!-- Indicador permanente de Mazunte (punto de partida) -->
-          <g id="mazuntePermanentMarker" transform="translate(1295, 452)" filter="url(#pinDropShadow)">
-            <g transform="translate(-46, 2)">
+          <!-- Pin interactivo de Mazunte (con nombre "Mazunte" y único que despliega ventana emergente) -->
+          <g id="mazunteInteractivePin" class="map-pin is-selected" transform="translate(1295, 452) scale(1.08)"
+             role="button" tabindex="0" aria-label="Mazunte · Punto de partida" data-place-id="mazunte">
+            <g transform="translate(-54, 2)" filter="url(#pinDropShadow)">
               <path d="M 0 0 Q -4 -24 2 -45" fill="none" stroke="#6E4226" stroke-width="4.8" stroke-linecap="round" />
               <path d="M 2 -45 Q -19 -55 -30 -38 Q -13 -42 2 -45 Z" fill="#4E9B47" stroke="#173E44" stroke-width="1.9" stroke-linejoin="round" />
               <path d="M 2 -45 Q -9 -65 -26 -57 Q -9 -55 2 -45 Z" fill="#63B558" stroke="#173E44" stroke-width="1.9" stroke-linejoin="round" />
               <path d="M 2 -45 Q 17 -67 32 -53 Q 15 -53 2 -45 Z" fill="#63B558" stroke="#173E44" stroke-width="1.9" stroke-linejoin="round" />
               <path d="M 2 -45 Q 25 -49 34 -32 Q 16 -37 2 -45 Z" fill="#4E9B47" stroke="#173E44" stroke-width="1.9" stroke-linejoin="round" />
             </g>
-            <g transform="translate(0, 0)">
-              <path d="M 0 0 C -17 -19 -23 -32 -23 -41 A 23 23 0 1 1 23 -41 C 23 -32 17 -19 0 0 Z"
-                    fill="#F7C744" stroke="#173E44" stroke-width="2.6" stroke-linejoin="round" />
-              <circle cx="0" cy="-41" r="13.5" fill="#FFF9ED" stroke="#173E44" stroke-width="2" />
-              <circle cx="0" cy="-41" r="5.5" fill="#E86340" stroke="#173E44" stroke-width="1.5" />
+            <g filter="url(#pinDropShadow)">
+              <circle class="pin-focus-ring" cx="0" cy="-45" r="32" fill="none" stroke="#FFF9ED" stroke-width="4" opacity="0" />
+              <path d="M 0 0 C -19 -21 -26 -35 -26 -45 A 26 26 0 1 1 26 -45 C 26 -35 19 -21 0 0 Z"
+                    fill="#F7C744" stroke="#173E44" stroke-width="2.8" stroke-linejoin="round" />
+              <circle cx="0" cy="-45" r="15" fill="#FFF9ED" stroke="#173E44" stroke-width="2.2" />
+              <circle cx="0" cy="-45" r="6" fill="#E86340" stroke="#173E44" stroke-width="1.6" />
+            </g>
+            <g transform="translate(0, 14)" filter="url(#softShadow)">
+              <rect x="-64" y="0" width="128" height="32" rx="16"
+                    fill="#F7C744" stroke="#173E44" stroke-width="2.6" />
+              <text x="0" y="21" text-anchor="middle" fill="#173E44" font-size="14.5" font-weight="800">
+                Mazunte
+              </text>
             </g>
           </g>
 
@@ -388,7 +397,7 @@
             <path d="M -26 2 Q 0 -18 26 2 Z" fill="#E8B84B" stroke="#173E44" stroke-width="2.2" />
           </g>
 
-          <!-- Surfista en San Agustinillo (desplazado a la derecha de la bahía para no encimarse con el pin) -->
+          <!-- Surfista en San Agustinillo -->
           <g transform="translate(1642, 422)" filter="url(#softShadow)">
             <path d="M -22 8 Q -10 0 0 8 T 22 8" fill="none" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" />
             <ellipse cx="0" cy="4" rx="18" ry="5" transform="rotate(-12)" fill="#F7C744" stroke="#173E44" stroke-width="2" />
@@ -402,7 +411,7 @@
           <!-- Capa superior de nubes -->
           <g id="cloudsLayer"></g>
 
-          <!-- Capa superior dedicada a los pines interactivos -->
+          <!-- Capa superior dedicada a los pines de ruta -->
           <g id="pinsLayer"></g>
         </svg>
       </div>
@@ -420,7 +429,7 @@
           </h1>
         </div>
         <p class="text-xs sm:text-sm font-semibold text-[#2B5860] mt-1 leading-snug">
-          Toca un pin para ver tiempo y costos desde Mazunte y abrir su ventana.
+          Toca el pin de Mazunte para abrir su ventana con restaurantes, playas, hospedaje y experiencias.
         </p>
       </div>
 
@@ -442,8 +451,8 @@
       </div>
     </header>
 
-    <!-- Carrusel inferior de destinos (Oeste a Este) -->
-    <section aria-label="Destinos de la ruta costera"
+    <!-- Carrusel inferior de puntos (Oeste a Este, con Mazunte incluido) -->
+    <section aria-label="Puntos de la costa de Oaxaca"
              class="pointer-events-none fixed bottom-0 left-0 right-0 z-20 pb-3 pt-2 bg-gradient-to-t from-[#173E44]/55 via-[#173E44]/15 to-transparent">
       <div class="relative pointer-events-auto flex items-center gap-2 px-2 sm:px-4">
         <button id="scrollCarouselLeftBtn" type="button" aria-label="Deslizar tarjetas hacia la izquierda"
@@ -462,12 +471,12 @@
       </div>
     </section>
 
-    <!-- Ventana emergente -->
+    <!-- Ventana emergente exclusiva de Mazunte -->
     <div id="detailModalBackdrop"
          class="hidden fixed inset-0 z-40 bg-[#112B30]/60 backdrop-blur-[2px] flex items-end md:items-center justify-center p-0 md:p-6"
          role="dialog" aria-modal="true" aria-labelledby="modalTitle">
       <div id="detailModalCard"
-           class="sheet-enter w-full md:max-w-xl max-h-[90vh] md:max-h-[86vh] bg-[#FFF9ED] border-t-4 md:border-4 border-[#173E44] rounded-t-3xl md:rounded-3xl shadow-[0_-8px_30px_rgba(0,0,0,0.28)] md:shadow-[0_12px_0_#173E44] flex flex-col overflow-hidden">
+           class="sheet-enter w-full md:max-w-2xl max-h-[90vh] md:max-h-[86vh] bg-[#FFF9ED] border-t-4 md:border-4 border-[#173E44] rounded-t-3xl md:rounded-3xl shadow-[0_-8px_30px_rgba(0,0,0,0.28)] md:shadow-[0_12px_0_#173E44] flex flex-col overflow-hidden">
 
         <div class="md:hidden pt-2.5 pb-1 flex justify-center">
           <span class="w-14 h-1.5 rounded-full bg-[#173E44]/25"></span>
@@ -476,33 +485,14 @@
         <div class="px-5 pt-2 pb-4 border-b-2 border-[#173E44]/15 flex items-start justify-between gap-3 bg-[#FFFDF8]">
           <div class="min-w-0 flex-1">
             <div class="flex flex-wrap items-center gap-2 mb-1.5">
-              <span id="modalBadge"
-                    class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs sm:text-sm font-extrabold bg-[#F7C744] text-[#173E44] border border-[#173E44]">
-                📍 Playa
-              </span>
-              <span id="modalRating"
-                    class="hidden inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs sm:text-sm font-extrabold bg-[#FFF2CC] text-[#173E44] border border-[#173E44]/40">
-                ★ 4.7
+              <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs sm:text-sm font-extrabold bg-[#F7C744] text-[#173E44] border border-[#173E44]">
+                📍 Destino principal
               </span>
             </div>
 
-            <h2 id="modalTitle" class="font-display text-2xl sm:text-[26px] font-bold text-[#173E44] leading-snug">
-              Destino
+            <h2 id="modalTitle" class="font-display text-2xl sm:text-[28px] font-bold text-[#173E44] leading-snug">
+              Mazunte
             </h2>
-
-            <div class="mt-3 px-4 py-3 rounded-2xl bg-[#E86340]/12 border-2 border-[#E86340] flex items-start gap-2.5">
-              <span class="text-lg leading-none mt-0.5" aria-hidden="true">⏱️</span>
-              <div class="min-w-0">
-                <div class="text-xs font-extrabold uppercase tracking-wider text-[#C44625]">
-                  Tiempo y costos desde Mazunte
-                </div>
-                <p id="modalHeroTime" class="text-sm sm:text-base font-extrabold text-[#173E44] leading-snug mt-0.5">
-                  —
-                </p>
-              </div>
-            </div>
-
-            <p id="modalStatus" class="hidden text-xs sm:text-sm font-bold text-[#257342] mt-2"></p>
           </div>
 
           <button id="closeModalBtn" type="button" aria-label="Cerrar ventana"
@@ -512,44 +502,71 @@
         </div>
 
         <div id="modalBody" class="px-5 py-4 overflow-y-auto space-y-4 text-base text-[#173E44]">
-          <p id="modalDescription" class="text-base sm:text-[17px] leading-relaxed font-medium text-[#173E44]"></p>
+          <!-- Playas y mar -->
+          <div class="p-4 rounded-2xl bg-[#E9F6F7] border border-[#173E44]/20 space-y-2">
+            <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[#1B5E68]">
+              🌊 Playas y oleaje
+            </h3>
+            <p class="text-sm sm:text-base leading-relaxed font-medium">
+              2 playas divididas por una formación rocosa. Al oriente Playa Mazunte, al poniente Playa Rinconcito.
+            </p>
+            <p class="text-sm sm:text-base leading-relaxed font-medium">
+              Por Playa Rinconcito hay subida a Punta Cometa.
+            </p>
+            <p class="text-sm sm:text-base leading-relaxed font-semibold text-[#173E44]">
+              Oleaje fuerte, mar abierto, nadable cuando hay bandera verde.
+            </p>
+          </div>
 
+          <!-- Restaurantes recomendados -->
+          <div class="p-4 rounded-2xl bg-[#FFF3D6] border border-[#173E44]/20">
+            <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[#9A6208] mb-2">
+              🍽️ Restaurantes recomendados
+            </h3>
+            <ul class="list-disc pl-5 space-y-1 text-sm sm:text-base leading-relaxed font-medium">
+              <li>Hamburguesas nocturnas Cenzontle</li>
+              <li>Café mañanero Icaro</li>
+              <li>Café nocturno Gecko</li>
+              <li>Café Umami (+ platillos sencillos)</li>
+              <li>Desayuno y café Terraza del Arquitecto</li>
+              <li>Tacos nocturnos Tribu</li>
+              <li>Marquesitas nocturnas (puesto rodante frente a Tribu)</li>
+              <li>Mariscos Lenita</li>
+              <li>Cena Hotel Arena Negra (servicio muy lento, buena comida)</li>
+              <li>Cena de puestos de calle en las canchas de basquet con Iraís</li>
+            </ul>
+          </div>
+
+          <!-- Hoteles y hostales -->
           <div class="p-4 rounded-2xl bg-[#F3EBD8] border border-[#173E44]/20">
             <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[#C44625] mb-1.5">
-              🚕 Traslado, tiempos y tarifas desde Mazunte
+              🏨 Hoteles y hostales
             </h3>
-            <p id="modalTimes" class="text-sm sm:text-base leading-relaxed font-medium"></p>
+            <p class="text-sm sm:text-base leading-relaxed font-semibold mb-2">
+              Múltiples hoteles y hostales.
+            </p>
+            <div class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[#173E44] mb-1">
+              Recomendados
+            </div>
+            <ul class="list-disc pl-5 space-y-1 text-sm sm:text-base leading-relaxed font-medium">
+              <li>Hotel Casa Ava</li>
+              <li>Hotel Casa Mazunte Tierra Viva</li>
+              <li>Hotel Villa Luna de Miel</li>
+              <li>Hostal Alma Turquesa</li>
+            </ul>
           </div>
 
-          <div class="p-4 rounded-2xl bg-[#E9F6F7] border border-[#173E44]/20">
-            <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[#1B5E68] mb-1.5">
-              🌊 Hacer / disfrutar
+          <!-- Experiencias -->
+          <div class="p-4 rounded-2xl bg-[#E86340]/12 border-2 border-[#E86340]">
+            <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[#C44625] mb-1.5">
+              ✨ Experiencias (contáctame)
             </h3>
-            <p id="modalDo" class="text-sm sm:text-base leading-relaxed font-medium"></p>
+            <ul class="list-disc pl-5 space-y-1 text-sm sm:text-base leading-relaxed font-medium">
+              <li>Picnic en playa (mañana, tarde y nocturno)</li>
+              <li>Paseo avistamiento de ballenas</li>
+              <li>Paseo en Paddle Board</li>
+            </ul>
           </div>
-
-          <div class="p-4 rounded-2xl bg-[#FFF3D6] border border-[#173E44]/20">
-            <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[#9A6208] mb-1.5">
-              🍽️ Probar / visitar
-            </h3>
-            <p id="modalEat" class="text-sm sm:text-base leading-relaxed font-medium"></p>
-          </div>
-        </div>
-
-        <div class="px-5 py-3.5 border-t-2 border-[#173E44]/15 bg-[#FFFDF8] flex items-center justify-between gap-3">
-          <button id="prevPlaceBtn" type="button"
-                  class="px-4 py-2.5 rounded-xl bg-[#FFF9ED] hover:bg-[#F7C744] active:translate-y-0.5 border-2 border-[#173E44] shadow-[0_3px_0_#173E44] text-sm font-extrabold text-[#173E44] transition">
-            ← Anterior
-          </button>
-
-          <span id="modalCounter" class="text-xs sm:text-sm font-extrabold text-[#2B5860]">
-            1 / 8
-          </span>
-
-          <button id="nextPlaceBtn" type="button"
-                  class="px-4 py-2.5 rounded-xl bg-[#F7C744] hover:bg-[#f2bc2b] active:translate-y-0.5 border-2 border-[#173E44] shadow-[0_3px_0_#173E44] text-sm font-extrabold text-[#173E44] transition">
-            Siguiente →
-          </button>
         </div>
       </div>
     </div>
@@ -559,182 +576,124 @@
     (function () {
       'use strict';
 
-      // Orden de Oeste a Este:
-      // 1. Agua Blanca | 2. Ventanilla | 3. Mermejita | 4. Punta Cometa
-      // [Mazunte en x: 1295, y: 452]
-      // 5. San Agustinillo (primera playa a la derecha de Mazunte) | 6. Zipolite | 7. Playa Panteón | 8. Estacahuite
-      const PLACES = [
+      const MAZUNTE_PIN_ITEM = {
+        id: 'mazunte',
+        label: 'Mazunte',
+        shortName: 'Mazunte',
+        emoji: '🌴',
+        badge: 'Destino',
+        pinTimeSummary: 'Ventana de información de Mazunte',
+        x: 1295,
+        y: 452,
+        opensModal: true
+      };
+
+      // Pines de ruta de Oeste a Este (no abren ventana emergente)
+      const ROUTE_PLACES = [
         {
           id: 'agua-blanca',
           num: 1,
-          title: 'Agua Blanca (límite oeste)',
           shortName: 'Agua Blanca',
-          category: '🏖️ Playa pública',
-          rating: '4.7',
-          status: 'Abierto · Cierra 8:00 PM',
           emoji: '🪨',
+          badge: '1',
           pinTimeSummary: '35–45m auto · Taxi $660 · 2 pasajeras $50',
           x: 265,
           y: 355,
-          description:
-            'Agua Blanca se encuentra más alejada hacia el oeste y destaca por sus pozas naturales entre rocas según la marea y un entorno menos urbanizado.',
-          times:
-            '35–45 min en auto / 50–75 min en transporte público. Costos desde Mazunte: Taxi $660 | Dos pasajeras, en total $50.',
-          doText:
-            'Bañarte en las pozas naturales formadas entre las rocas cuando la marea lo permite (acceso libre).',
-          eatText:
-            'Probar mariscos frescos o pescados en las cocinas y restaurantes de la playa (~$150–$350 MXN por persona).'
+          opensModal: false
         },
         {
           id: 'ventanilla',
           num: 2,
-          title: 'Ventanilla',
           shortName: 'Ventanilla',
-          category: '🌿 Playa y manglar',
-          rating: '4.7',
-          status: null,
           emoji: '🐊',
+          badge: '2',
           pinTimeSummary: 'Taxi $200 · 1 pasajera $15 + 20m a pie',
           x: 565,
           y: 432,
-          description:
-            'Ventanilla combina una playa extensa con un santuario comunitario de manglar y laguna donde habitan cocodrilos, aves, iguanas y tortugas marinas.',
-          times:
-            'Costos desde Mazunte: Taxi $200 | Una pasajera de $15 más caminata. Pasajera o chivera de 5 min hasta el inicio de la carretera a Ventanilla (en Google Maps: Módulo de Información Turística Estancia en Granjas) y 20 min caminando por la carretera.',
-          doText:
-            'Recorrer el manglar y la laguna en lancha o kayak con guías comunitarios (~$150–$250 MXN por persona) o conocer el vivero de tortugas (~$30–$100 MXN). Precaución con el oleaje en el mar.',
-          eatText:
-            'Disfrutar platillos caseros, pescados o mariscos en comedores locales (~$140–$300 MXN por persona).'
+          opensModal: false
         },
         {
           id: 'mermejita',
           num: 3,
-          title: 'Mermejita',
           shortName: 'Mermejita',
-          category: '📍 Playa',
-          rating: '4.7',
-          status: null,
           emoji: '🌅',
+          badge: '3',
           pinTimeSummary: '~10m a pie · Camino empedrado rústico',
           x: 855,
           y: 448,
-          description:
-            'Playa Mermejita ofrece una franja amplia de arena con oleaje fuerte de mar abierto y vistas despejadas hacia el horizonte y los atardeceres.',
-          times:
-            '~10 min caminando por desviación del camino a Punta Cometa (camino empedrado y rústico). No requiere taxi ni pasajera.',
-          doText:
-            'Caminar por la playa y observar el oleaje o la puesta de sol (acceso libre).',
-          eatText:
-            'Llevar una manta para picnic. No se deben hacer fogatas. Hay un par de restaurantes de hoteles locales con vista a la playa y en ocasiones un bar rústico "Chiringuito" en el extremo Oriente.'
+          opensModal: false
         },
         {
           id: 'punta-cometa',
           num: 4,
-          title: 'Punta Cometa',
           shortName: 'Punta Cometa',
-          category: '🌅 Mirador de acantilado',
-          rating: '4.9',
-          status: null,
           emoji: '⛰️',
+          badge: '4',
           pinTimeSummary: '~20m cuesta arriba desde Saborita ($10)',
           x: 1115,
           y: 385,
-          description:
-            'Punta Cometa es el mirador natural más alto de la zona, con acantilados rocosos y vistas abiertas al Pacífico ideales para ver el amanecer y el atardecer.',
-          times:
-            '~20 min cuesta arriba desde panadería Saborita ($10 entrada; sin líquidos, drones ni mascotas).',
-          doText:
-            'Ver el amanecer o el atardecer desde el mirador y observar el horizonte marino (recuerda: $10 entrada; sin líquidos, drones ni mascotas).',
-          eatText:
-            'Tomar un café, pan o antojitos en Mazunte al regresar (~$100–$220 MXN por persona).'
+          opensModal: false
         },
         {
           id: 'san-agustinillo',
           num: 5,
-          title: 'San Agustinillo',
           shortName: 'San Agustinillo',
-          category: '📍 Playa',
-          rating: '4.8',
-          status: null,
           emoji: '🏄',
+          badge: '5',
           pinTimeSummary: 'Taxi $100 · Pasajera $20 · 15m pie / 5m pasajera',
           x: 1555,
           y: 410,
-          description:
-            'Playa San Agustinillo se reparte en tres pequeñas bahías con arena dorada y un ambiente relajado de pueblo costero.',
-          times:
-            '15 min caminando o 5 min en pasajera/chivera (no por la costa directa por rocas). Costos desde Mazunte: Taxi $100 | Una pasajera de $20.',
-          doText:
-            'Tomar una clase de surf o rentar tabla en zonas de oleaje moderado (~$400–$600 MXN una clase grupal).',
-          eatText:
-            'Disfrutar de mariscos o desayunos frente al mar en restaurantes locales (~$150–$300 MXN por persona).'
+          opensModal: false
         },
         {
           id: 'zipolite',
           num: 6,
-          title: 'Zipolite',
           shortName: 'Zipolite',
-          category: '📍 Vecindario',
-          rating: null,
-          status: null,
           emoji: '🌴',
+          badge: '6',
           pinTimeSummary: 'Taxi $200 · Pasajera $20 · 10–15m auto',
           x: 1895,
           y: 332,
-          description:
-            'Playa Zipolite cuenta con una extensa playa de arena dorada, oleaje fuerte y una atmósfera relajada; nudismo real pero opcional.',
-          times:
-            '10–15 min auto / 15–25 min pasajera o camioneta; nudismo real pero opcional. Costos desde Mazunte: Taxi $200 | Una pasajera de $20.',
-          doText:
-            'Disfrutar de la playa y el atardecer (acceso libre; recuerda que el nudismo en Zipolite es real pero opcional).',
-          eatText:
-            'Comer pescados, ceviches o bebidas en los restaurantes frente al mar (~$180–$350 MXN por persona).'
+          opensModal: false
         },
         {
           id: 'panteon',
           num: 7,
-          title: 'Playa Panteón',
           shortName: 'Playa Panteón',
-          category: '📍 Playa',
-          rating: '4.4',
-          status: null,
           emoji: '🏊',
+          badge: '7',
           pinTimeSummary: 'Taxi $300 · 2 pasajeras $50 · 10–15m auto',
           x: 2165,
           y: 262,
-          description:
-            'Playa Panteón es una playa de ambiente tranquilo y aguas más calmas en comparación con otras zonas abiertas de la costa, ideal para descansar y nadar con precaución.',
-          times:
-            '10–15 min auto / 20–35 min transporte público; aguas más calmas. Costos desde Mazunte: Taxi $300 | Dos pasajeras $50 en total.',
-          doText:
-            'Nadar o descansar junto al agua en un entorno sereno (acceso libre). Ofrece aguas más calmas para familias con niños y visitantes que prefieren menor oleaje.',
-          eatText:
-            'Probar platillos del mar o bebidas en los restaurantes cercanos (~$150–$300 MXN por persona).'
+          opensModal: false
         },
         {
           id: 'estacahuite',
           num: 8,
-          title: 'Estacahuite (límite este)',
           shortName: 'Estacahuite',
-          category: '📍 Localidad',
-          rating: null,
-          status: null,
           emoji: '🤿',
+          badge: '8',
           pinTimeSummary: 'Taxi $450 · 2 pasajeras $50 · 10–15m auto',
           x: 2405,
           y: 205,
-          description:
-            'Estacahuite es una bahía pequeña y recogida cerca de Puerto Ángel, con formaciones rocosas y palapas de mariscos junto al mar.',
-          times:
-            '10–15 min auto / 25–40 min transporte público. Costos desde Mazunte: Taxi $450 | Dos pasajeras $50 en total.',
-          doText:
-            'Hacer snorkel en la zona rocosa para observar peces tropicales (~$100–$150 MXN la renta de equipo).',
-          eatText:
-            'Comer pescado fresco o mariscos en las palapas de la playa (~$150–$350 MXN por persona).'
+          opensModal: false
         }
       ];
 
-      const MAZUNTE_ANCHOR = { x: 1295, y: 452 };
+      // Orden del carrusel de Oeste a Este incluyendo Mazunte
+      const ALL_ITEMS = [
+        ROUTE_PLACES[0],
+        ROUTE_PLACES[1],
+        ROUTE_PLACES[2],
+        ROUTE_PLACES[3],
+        MAZUNTE_PIN_ITEM,
+        ROUTE_PLACES[4],
+        ROUTE_PLACES[5],
+        ROUTE_PLACES[6],
+        ROUTE_PLACES[7]
+      ];
+
+      const MAZUNTE_ANCHOR = { x: MAZUNTE_PIN_ITEM.x, y: MAZUNTE_PIN_ITEM.y };
       const MAP_WIDTH = 2600;
       const MAP_HEIGHT = 1050;
       const MAX_SCALE = 2.4;
@@ -742,6 +701,7 @@
       const viewport = document.getElementById('mapViewport');
       const canvas = document.getElementById('mapCanvas');
       const pinsLayer = document.getElementById('pinsLayer');
+      const mazuntePinEl = document.getElementById('mazunteInteractivePin');
       const cloudsLayer = document.getElementById('cloudsLayer');
       const marineLifeLayer = document.getElementById('marineLifeLayer');
       const vehiclesLayer = document.getElementById('vehiclesLayer');
@@ -763,7 +723,7 @@
         scale: 0.72,
         tx: -650,
         ty: -160,
-        activeIndex: 4, // San Agustinillo seleccionado por defecto
+        activeId: 'mazunte',
         isModalOpen: false,
         pointers: new Map(),
         isDragging: false,
@@ -999,23 +959,31 @@
         requestAnimationFrame(updateAnimations);
       }
 
-      function applyPinSelectionVisuals(selectedIndex) {
+      function applySelectionVisuals(selectedId) {
+        const isMazunteSel = selectedId === 'mazunte';
+        mazuntePinEl.classList.toggle('is-selected', isMazunteSel);
+        mazuntePinEl.setAttribute(
+          'transform',
+          `translate(${MAZUNTE_PIN_ITEM.x}, ${MAZUNTE_PIN_ITEM.y}) scale(${isMazunteSel ? 1.08 : 1})`
+        );
+
         const pinGroups = pinsLayer.querySelectorAll('.map-pin');
-        pinGroups.forEach((g, idx) => {
-          const isSel = idx === selectedIndex;
+        pinGroups.forEach((g) => {
+          const pid = g.dataset.placeId;
+          const place = ROUTE_PLACES.find((p) => p.id === pid);
+          if (!place) return;
+          const isSel = pid === selectedId;
           g.classList.toggle('is-selected', isSel);
-          const place = PLACES[idx];
-          const scaleVal = isSel ? 1.08 : 1;
-          g.setAttribute('transform', `translate(${place.x}, ${place.y}) scale(${scaleVal})`);
+          g.setAttribute('transform', `translate(${place.x}, ${place.y}) scale(${isSel ? 1.08 : 1})`);
           const calloutEl = g.querySelector('.pin-time-callout');
           if (calloutEl) {
             calloutEl.setAttribute('opacity', isSel ? '1' : '0');
           }
         });
 
-        const cards = carousel.querySelectorAll('button[data-index]');
-        cards.forEach((card, idx) => {
-          const isSel = idx === selectedIndex;
+        const cards = carousel.querySelectorAll('button[data-place-id]');
+        cards.forEach((card) => {
+          const isSel = card.dataset.placeId === selectedId;
           card.className = `shrink-0 w-56 sm:w-64 text-left rounded-2xl p-3 border-2 border-[#173E44] transition flex flex-col justify-between ${
             isSel
               ? 'bg-[#F7C744] shadow-[0_4px_0_#173E44] -translate-y-0.5'
@@ -1025,20 +993,20 @@
         });
       }
 
-      // Renderizar los 8 pines (incluyendo #5 San Agustinillo a la derecha de Mazunte)
-      function renderPins() {
+      // Renderizar pines de ruta (sin abrir ventana emergente al tocarlos)
+      function renderRoutePins() {
         pinsLayer.innerHTML = '';
         const svgNS = 'http://www.w3.org/2000/svg';
 
-        PLACES.forEach((place, idx) => {
-          const isSel = idx === state.activeIndex;
+        ROUTE_PLACES.forEach((place) => {
+          const isSel = place.id === state.activeId;
           const g = document.createElementNS(svgNS, 'g');
           g.setAttribute('class', `map-pin ${isSel ? 'is-selected' : ''}`);
           g.setAttribute('transform', `translate(${place.x}, ${place.y}) scale(${isSel ? 1.08 : 1})`);
           g.setAttribute('role', 'button');
           g.setAttribute('tabindex', '0');
-          g.setAttribute('aria-label', `${place.num}. ${place.title} - ${place.pinTimeSummary}`);
-          g.dataset.index = String(idx);
+          g.setAttribute('aria-label', `${place.num}. ${place.shortName} - ${place.pinTimeSummary}`);
+          g.dataset.placeId = place.id;
 
           const pinBody = document.createElementNS(svgNS, 'g');
           pinBody.setAttribute('filter', 'url(#pinDropShadow)');
@@ -1084,14 +1052,14 @@
             calloutGroup.setAttribute('opacity', '1');
           });
           g.addEventListener('mouseleave', () => {
-            if (idx !== state.activeIndex) {
+            if (place.id !== state.activeId) {
               calloutGroup.setAttribute('opacity', '0');
             }
           });
           g.addEventListener('keydown', (ev) => {
             if (ev.key === 'Enter' || ev.key === ' ') {
               ev.preventDefault();
-              selectPlace(idx, true, true);
+              handleItemActivation(place.id, true);
             }
           });
 
@@ -1099,14 +1067,21 @@
         });
       }
 
+      mazuntePinEl.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Enter' || ev.key === ' ') {
+          ev.preventDefault();
+          handleItemActivation('mazunte', true);
+        }
+      });
+
       function renderCarousel() {
         carousel.innerHTML = '';
 
-        PLACES.forEach((place, idx) => {
-          const isSelected = idx === state.activeIndex;
+        ALL_ITEMS.forEach((item) => {
+          const isSelected = item.id === state.activeId;
           const card = document.createElement('button');
           card.type = 'button';
-          card.dataset.index = String(idx);
+          card.dataset.placeId = item.id;
           card.setAttribute('aria-pressed', String(isSelected));
           card.className = `shrink-0 w-56 sm:w-64 text-left rounded-2xl p-3 border-2 border-[#173E44] transition flex flex-col justify-between ${
             isSelected
@@ -1117,85 +1092,53 @@
           card.innerHTML = `
             <div class="flex items-center justify-between gap-1.5">
               <span class="text-xs sm:text-sm font-extrabold px-2.5 py-0.5 rounded-full bg-[#173E44] text-[#FFF9ED]">
-                ${place.num}. ${place.emoji}
+                ${item.badge} · ${item.emoji}
               </span>
-              ${
-                place.rating
-                  ? `<span class="text-xs sm:text-sm font-extrabold text-[#173E44]">★ ${place.rating}</span>`
-                  : `<span class="text-xs font-bold text-[#2B5860]">Ruta</span>`
-              }
+              <span class="text-xs font-bold text-[#2B5860]">
+                ${item.opensModal ? 'Info' : 'Costa'}
+              </span>
             </div>
             <div class="mt-1.5 font-display text-base sm:text-lg font-bold text-[#173E44] truncate">
-              ${place.shortName}
+              ${item.shortName}
             </div>
             <div class="mt-0.5 text-xs sm:text-sm font-extrabold text-[#C44625] truncate">
-              ⏱️ ${place.pinTimeSummary}
+              ${item.opensModal ? '📍 Ver información de Mazunte' : `⏱️ ${item.pinTimeSummary}`}
             </div>
           `;
 
           card.addEventListener('click', () => {
-            selectPlace(idx, true, true);
+            handleItemActivation(item.id, true);
           });
 
           carousel.appendChild(card);
         });
       }
 
-      function selectPlace(index, centerMap, openPopup) {
-        if (index < 0 || index >= PLACES.length) return;
-        state.activeIndex = index;
-        const place = PLACES[index];
+      function handleItemActivation(id, centerMap) {
+        const item = ALL_ITEMS.find((entry) => entry.id === id);
+        if (!item) return;
 
-        applyPinSelectionVisuals(index);
+        state.activeId = item.id;
+        applySelectionVisuals(item.id);
 
-        const activeCard = carousel.children[index];
+        const activeCard = carousel.querySelector(`button[data-place-id="${item.id}"]`);
         if (activeCard) {
           activeCard.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
         }
 
         if (centerMap) {
           const targetScale = Math.max(state.scale, 0.78);
-          focusWorldPoint(place.x, place.y - 30, targetScale);
+          focusWorldPoint(item.x, item.y - 30, targetScale);
         }
 
-        if (openPopup) {
-          openDetailModal(index);
+        // Únicamente el pin de Mazunte despliega ventana emergente
+        if (item.opensModal) {
+          openMazunteModal();
         }
       }
 
-      function openDetailModal(index) {
-        const place = PLACES[index];
-        if (!place) return;
-
+      function openMazunteModal() {
         lastFocusedElement = document.activeElement;
-
-        document.getElementById('modalBadge').textContent = place.category;
-
-        const ratingEl = document.getElementById('modalRating');
-        if (place.rating) {
-          ratingEl.textContent = `★ ${place.rating}`;
-          ratingEl.classList.remove('hidden');
-        } else {
-          ratingEl.classList.add('hidden');
-        }
-
-        document.getElementById('modalTitle').textContent = `${place.num}. ${place.title}`;
-        document.getElementById('modalHeroTime').textContent = place.times;
-
-        const statusEl = document.getElementById('modalStatus');
-        if (place.status) {
-          statusEl.textContent = place.status;
-          statusEl.classList.remove('hidden');
-        } else {
-          statusEl.classList.add('hidden');
-        }
-
-        document.getElementById('modalDescription').textContent = place.description;
-        document.getElementById('modalTimes').textContent = place.times;
-        document.getElementById('modalDo').textContent = place.doText;
-        document.getElementById('modalEat').textContent = place.eatText;
-        document.getElementById('modalCounter').textContent = `${index + 1} / ${PLACES.length}`;
-
         document.getElementById('modalBody').scrollTop = 0;
         state.isModalOpen = true;
         modalBackdrop.classList.remove('hidden');
@@ -1295,8 +1238,8 @@
           state.movedDistance = 0;
         }
 
-        if (targetPin && targetPin.dataset.index !== undefined) {
-          selectPlace(Number(targetPin.dataset.index), true, true);
+        if (targetPin && targetPin.dataset.placeId) {
+          handleItemActivation(targetPin.dataset.placeId, true);
         }
       }
 
@@ -1340,16 +1283,6 @@
       });
       modalCard.addEventListener('click', (e) => e.stopPropagation());
 
-      document.getElementById('prevPlaceBtn').addEventListener('click', () => {
-        const prevIdx = (state.activeIndex - 1 + PLACES.length) % PLACES.length;
-        selectPlace(prevIdx, true, true);
-      });
-
-      document.getElementById('nextPlaceBtn').addEventListener('click', () => {
-        const nextIdx = (state.activeIndex + 1) % PLACES.length;
-        selectPlace(nextIdx, true, true);
-      });
-
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape' && state.isModalOpen) closeDetailModal();
       });
@@ -1360,8 +1293,9 @@
       initClouds();
       initMarineLife();
       initVehicles();
-      renderPins();
+      renderRoutePins();
       renderCarousel();
+      applySelectionVisuals(state.activeId);
 
       const startScale = Math.max(getMinScale(), window.innerWidth < 640 ? 0.62 : 0.76);
       focusWorldPoint(MAZUNTE_ANCHOR.x, MAZUNTE_ANCHOR.y - 20, startScale);
@@ -1371,12 +1305,3 @@
   </script>
 </body>
 </html>
-```[cite: 1]
-
----
-
-### Resumen de cambios aplicados
-
-* **Pin de San Agustinillo (`#5`)**: Confirmado y mantenido en la primera playa a la derecha de Mazunte (`x: 1555, y: 410`), separando la ilustración del surfista a `x: 1642, y: 422` para evitar encimamientos visuales[cite: 1].
-* **SVG y animaciones**: Se corrigió el patrón repetitivo `#wavePattern` para que las ondas enlacen sin cortes, se añadió rotación tangencial a los vehículos sobre `#coastHighwayMain` y se aplicó el escalado de selección directamente en el atributo `transform` del `<g>` SVG en lugar de depender de transformaciones CSS en elementos SVG[cite: 1].
-* **Rendimiento y accesibilidad**: Se optimizó `applyPinSelectionVisuals()` para actualizar estados sin destruir el carrusel en cada selección, se añadieron manejadores para los botones de zoom/reinicio y se gestionó el foco al abrir y cerrar la ventana modal[cite: 1].
