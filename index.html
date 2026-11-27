@@ -8,17 +8,17 @@
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
 
-  <!-- Google Fonts: Fredoka (títulos editoriales juguetones) e Inter (lectura limpia) -->
+  <!-- Tipografías legibles -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
   <style>
     :root {
-      --bg-sea: #68C3CE;
-      --ink: #1E474D;
+      --bg-sea: #5EC0CC;
+      --ink: #173E44;
       --cream: #FFF9ED;
-      --coral: #E96B4A;
+      --coral: #E86340;
       --sun: #F7C744;
     }
 
@@ -42,7 +42,6 @@
       font-family: 'Fredoka', 'Inter', sans-serif;
     }
 
-    /* Contenedor del lienzo del mapa con soporte táctil nativo de 1 y 2 dedos */
     #mapViewport {
       position: relative;
       width: 100%;
@@ -66,23 +65,20 @@
       will-change: transform;
     }
 
-    /* Pines interactivos en el mapa */
     .map-pin {
       cursor: pointer;
-      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+      outline: none;
     }
 
-    .map-pin.is-selected {
-      transform: scale(1.12);
+    .map-pin:focus-visible .pin-focus-ring {
+      opacity: 1;
     }
 
-    /* Burbuja destacada junto al pin seleccionado con el tiempo desde Mazunte */
     .pin-time-callout {
       pointer-events: none;
-      transition: opacity 0.2s ease, transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transition: opacity 0.2s ease;
     }
 
-    /* Ocultar scrollbar en el carrusel inferior */
     .no-scrollbar::-webkit-scrollbar {
       display: none;
     }
@@ -91,7 +87,12 @@
       scrollbar-width: none;
     }
 
-    /* Animaciones de ventana emergente (bottom-sheet en móvil, modal en escritorio) */
+    #destinationsCarousel {
+      touch-action: pan-x;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-x: contain;
+    }
+
     @keyframes slideUpSheet {
       from {
         transform: translateY(100%);
@@ -126,305 +127,315 @@
   </style>
 </head>
 <body>
-  <!-- Pantalla completa del mapa interactivo -->
   <main class="relative w-full h-full overflow-hidden select-none">
 
-    <!-- Lienzo desplazable y escalable -->
+    <!-- Contenedor táctil principal -->
     <div id="mapViewport" role="application" aria-label="Mapa ilustrado de la costa de Oaxaca desde Mazunte">
-      <div id="mapCanvas" style="width: 1800px; height: 960px;">
-        <!-- SVG Editorial Estilo Fáilte Ireland: Costa de Oaxaca (Oeste a Este) -->
-        <svg id="oaxacaMapSvg" viewBox="0 0 1800 960" width="1800" height="960" xmlns="http://www.w3.org/2000/svg">
+      <div id="mapCanvas" style="width: 2600px; height: 1050px;">
+        <svg id="oaxacaMapSvg" viewBox="0 0 2600 1050" width="2600" height="1050" xmlns="http://www.w3.org/2000/svg">
           <defs>
-            <!-- Patrón de olas del mar turquesa -->
-            <pattern id="wavePattern" width="96" height="48" patternUnits="userSpaceOnUse">
-              <rect width="96" height="48" fill="#68C3CE" />
-              <path d="M 0 14 Q 12 6 24 14 T 48 14 T 72 14 T 96 14" fill="none" stroke="#8AD5DE" stroke-width="2.5" stroke-linecap="round" opacity="0.7" />
-              <path d="M 16 34 Q 28 26 40 34 T 64 34 T 88 34 T 112 34" fill="none" stroke="#4CAAB6" stroke-width="2.2" stroke-linecap="round" opacity="0.55" />
-              <path d="M -24 34 Q -12 26 0 34 T 24 34" fill="none" stroke="#4CAAB6" stroke-width="2.2" stroke-linecap="round" opacity="0.55" />
+            <!-- Patrón de olas del mar Pacífico corregido sin cortes -->
+            <pattern id="wavePattern" width="110" height="54" patternUnits="userSpaceOnUse">
+              <rect width="110" height="54" fill="#5EC0CC" />
+              <path d="M -27.5 16 Q -13.75 7 0 16 T 27.5 16 T 55 16 T 82.5 16 T 110 16 T 137.5 16"
+                    fill="none" stroke="#89D7E0" stroke-width="2.8" stroke-linecap="round" opacity="0.78" />
+              <path d="M -27.5 38 Q -13.75 29 0 38 T 27.5 38 T 55 38 T 82.5 38 T 110 38 T 137.5 38"
+                    fill="none" stroke="#42A3B0" stroke-width="2.4" stroke-linecap="round" opacity="0.58" />
             </pattern>
 
-            <!-- Degradado de agua poco profunda junto a la costa -->
+            <!-- Agua cristalina junto a la arena -->
             <linearGradient id="shallowsGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stop-color="#B9ECEE" stop-opacity="0.92" />
-              <stop offset="65%" stop-color="#7FD0D8" stop-opacity="0.65" />
-              <stop offset="100%" stop-color="#68C3CE" stop-opacity="0" />
+              <stop offset="0%" stop-color="#C8F2F4" stop-opacity="0.96" />
+              <stop offset="60%" stop-color="#84D5DE" stop-opacity="0.72" />
+              <stop offset="100%" stop-color="#5EC0CC" stop-opacity="0" />
             </linearGradient>
 
-            <!-- Degradado de sierra cálida oaxaqueña -->
-            <linearGradient id="hillMainGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stop-color="#A6C654" />
-              <stop offset="100%" stop-color="#7CA33C" />
+            <!-- Arena dorada brillante de playas -->
+            <linearGradient id="sandGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#FCE394" />
+              <stop offset="100%" stop-color="#F2BE54" />
             </linearGradient>
 
-            <linearGradient id="hillDeepGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stop-color="#6A8E34" />
-              <stop offset="100%" stop-color="#4D6E23" />
+            <!-- Cerros y montañas romos / chatos -->
+            <linearGradient id="hillRomoGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#A8C956" />
+              <stop offset="100%" stop-color="#7EA63E" />
             </linearGradient>
 
-            <!-- Sombra para pines y burbujas -->
+            <linearGradient id="hillChatoShade" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#749837" />
+              <stop offset="100%" stop-color="#587725" />
+            </linearGradient>
+
             <filter id="pinDropShadow" x="-30%" y="-30%" width="160%" height="160%">
-              <feDropShadow dx="0" dy="5" stdDeviation="4" flood-color="#143237" flood-opacity="0.28" />
+              <feDropShadow dx="0" dy="5" stdDeviation="4" flood-color="#112B30" flood-opacity="0.3" />
             </filter>
 
-            <filter id="softShadow" x="-15%" y="-15%" width="130%" height="130%">
-              <feDropShadow dx="0" dy="3" stdDeviation="2.5" flood-color="#143237" flood-opacity="0.18" />
+            <filter id="softShadow" x="-20%" y="-20%" width="140%" height="140%">
+              <feDropShadow dx="0" dy="3" stdDeviation="2.5" flood-color="#112B30" flood-opacity="0.22" />
             </filter>
           </defs>
 
-          <!-- Fondo del Océano Pacífico -->
-          <rect x="0" y="0" width="1800" height="960" fill="url(#wavePattern)" />
+          <!-- Mar Pacífico de fondo -->
+          <rect x="0" y="0" width="2600" height="1050" fill="url(#wavePattern)" />
 
-          <!-- Líneas decorativas de navegación / brújula en el mar -->
-          <g stroke="#E9F8F9" stroke-width="1.8" stroke-dasharray="7 8" fill="none" opacity="0.55">
-            <path d="M 110 710 Q 520 660 920 695 T 1690 620" />
-            <path d="M 240 820 Q 760 770 1480 790" />
+          <!-- Rutas marítimas punteadas -->
+          <g stroke="#EFFBFC" stroke-width="2.4" stroke-dasharray="10 10" fill="none" opacity="0.58">
+            <path d="M 140 780 Q 760 725 1350 765 T 2460 675" />
+            <path d="M 320 915 Q 1120 855 2180 885" />
           </g>
 
-          <!-- Rosa de los vientos ilustrativa en la esquina inferior izquierda -->
-          <g transform="translate(115, 735)" filter="url(#softShadow)" opacity="0.92">
-            <circle cx="0" cy="0" r="34" fill="#FFF9ED" stroke="#1E474D" stroke-width="2.5" />
-            <polygon points="0,-27 6,-6 0,0 -6,-6" fill="#E96B4A" />
-            <polygon points="0,27 6,6 0,0 -6,6" fill="#1E474D" />
-            <polygon points="27,0 6,6 0,0 6,-6" fill="#1E474D" />
-            <polygon points="-27,0 -6,6 0,0 -6,-6" fill="#1E474D" />
-            <circle cx="0" cy="0" r="4" fill="#F7C744" stroke="#1E474D" stroke-width="1.5" />
-            <text x="0" y="-38" text-anchor="middle" fill="#1E474D" font-size="12" font-weight="800">N</text>
-            <text x="0" y="48" text-anchor="middle" fill="#1E474D" font-size="11" font-weight="700">S</text>
-            <text x="43" y="4" text-anchor="middle" fill="#1E474D" font-size="11" font-weight="700">E</text>
-            <text x="-44" y="4" text-anchor="middle" fill="#1E474D" font-size="11" font-weight="700">O</text>
+          <!-- Rosa de los vientos -->
+          <g transform="translate(145, 815)" filter="url(#softShadow)">
+            <circle cx="0" cy="0" r="42" fill="#FFF9ED" stroke="#173E44" stroke-width="2.8" />
+            <polygon points="0,-34 8,-8 0,0 -8,-8" fill="#E86340" />
+            <polygon points="0,34 8,8 0,0 -8,8" fill="#173E44" />
+            <polygon points="34,0 8,8 0,0 8,-8" fill="#173E44" />
+            <polygon points="-34,0 -8,8 0,0 -8,-8" fill="#173E44" />
+            <circle cx="0" cy="0" r="5" fill="#F7C744" stroke="#173E44" stroke-width="1.8" />
+            <text x="0" y="-48" text-anchor="middle" fill="#173E44" font-size="16" font-weight="800">N</text>
+            <text x="0" y="60" text-anchor="middle" fill="#173E44" font-size="15" font-weight="800">S</text>
+            <text x="55" y="5" text-anchor="middle" fill="#173E44" font-size="15" font-weight="800">E</text>
+            <text x="-56" y="5" text-anchor="middle" fill="#173E44" font-size="15" font-weight="800">O</text>
           </g>
 
-          <!-- Franja de agua turquesa clara / oleaje costero -->
+          <!-- Capa dinámica de tortugas y mantarrallas -->
+          <g id="marineLifeLayer"></g>
+
+          <!-- Franja amplia de agua turquesa clara / oleaje -->
           <path d="M 0 385
-                   Q 140 365 260 410
-                   Q 390 460 510 495
-                   Q 650 535 815 510
-                   Q 940 490 1030 468
-                   Q 1130 445 1235 425
-                   Q 1340 400 1430 352
-                   Q 1530 295 1660 270
-                   Q 1740 255 1800 262
-                   L 1800 355
-                   Q 1660 365 1530 405
-                   Q 1390 455 1245 485
-                   Q 1080 520 920 555
-                   Q 730 595 520 555
-                   Q 280 510 0 475 Z"
+                   Q 160 360 300 415
+                   Q 450 475 600 495
+                   Q 760 515 920 485
+                   Q 1060 455 1210 490
+                   Q 1360 525 1515 480
+                   Q 1675 435 1825 405
+                   Q 1985 375 2135 335
+                   Q 2295 290 2450 265
+                   Q 2535 252 2600 258
+                   L 2600 375
+                   Q 2440 385 2285 430
+                   Q 2115 480 1945 510
+                   Q 1765 545 1585 585
+                   Q 1395 625 1200 595
+                   Q 1015 565 820 595
+                   Q 600 630 370 570
+                   Q 180 520 0 495 Z"
                 fill="url(#shallowsGrad)" />
 
-          <!-- Relieve lateral / grosor isométrico de la costa -->
-          <path d="M 0 350
-                   Q 135 335 255 385
-                   Q 385 438 515 472
-                   Q 665 512 815 488
-                   Q 945 468 1035 445
-                   Q 1140 418 1245 398
-                   Q 1350 375 1440 325
-                   Q 1545 265 1675 235
-                   Q 1745 220 1800 225
-                   L 1800 268
-                   Q 1730 265 1650 288
-                   Q 1535 322 1435 372
-                   Q 1340 420 1235 442
-                   Q 1125 465 1025 488
-                   Q 925 512 810 532
-                   Q 655 556 505 516
-                   Q 375 480 245 428
-                   Q 125 382 0 395 Z"
-                fill="#8C6239" stroke="#1E474D" stroke-width="2.5" stroke-linejoin="round" />
+          <!-- Grosor / talud lateral terracota de la costa -->
+          <path d="M 0 342
+                   Q 155 322 295 382
+                   Q 445 445 595 462
+                   Q 755 480 915 448
+                   Q 1055 420 1205 452
+                   Q 1355 485 1510 442
+                   Q 1670 398 1820 368
+                   Q 1980 338 2130 298
+                   Q 2290 252 2445 228
+                   Q 2530 214 2600 220
+                   L 2600 272
+                   Q 2515 266 2430 284
+                   Q 2275 316 2120 356
+                   Q 1965 398 1810 426
+                   Q 1655 455 1500 498
+                   Q 1345 538 1195 506
+                   Q 1045 474 905 504
+                   Q 745 536 585 516
+                   Q 435 496 285 432
+                   Q 145 372 0 392 Z"
+                fill="#966538" stroke="#173E44" stroke-width="2.8" stroke-linejoin="round" />
 
-          <!-- Arena dorada de las playas -->
-          <path d="M 0 320
-                   Q 130 308 250 362
-                   Q 380 418 510 452
-                   Q 660 492 815 468
-                   Q 945 448 1035 425
-                   Q 1140 398 1245 378
-                   Q 1350 355 1440 305
-                   Q 1545 245 1675 215
-                   Q 1745 200 1800 205
-                   L 1800 232
-                   Q 1735 228 1660 248
-                   Q 1540 280 1435 332
-                   Q 1340 380 1235 402
-                   Q 1125 425 1025 448
-                   Q 925 472 810 492
-                   Q 655 516 505 476
-                   Q 375 440 245 388
-                   Q 125 342 0 355 Z"
-                fill="#F7D57E" stroke="#1E474D" stroke-width="2.2" stroke-linejoin="round" />
+          <!-- Franja continua de arena dorada -->
+          <path d="M 0 308
+                   Q 150 290 290 352
+                   Q 440 416 590 434
+                   Q 750 452 910 420
+                   Q 1050 392 1200 424
+                   Q 1350 456 1505 414
+                   Q 1665 370 1815 340
+                   Q 1975 310 2125 270
+                   Q 2285 224 2440 200
+                   Q 2525 186 2600 192
+                   L 2600 226
+                   Q 2520 220 2435 236
+                   Q 2280 262 2125 304
+                   Q 1970 344 1815 374
+                   Q 1660 404 1505 448
+                   Q 1350 490 1200 458
+                   Q 1050 426 910 454
+                   Q 750 486 590 468
+                   Q 440 450 290 388
+                   Q 150 328 0 346 Z"
+                fill="url(#sandGrad)" stroke="#173E44" stroke-width="2.5" stroke-linejoin="round" />
 
-          <!-- Masa continental verde oaxaqueña (parte superior del mapa) -->
-          <path d="M 0 0 L 1800 0 L 1800 208
-                   Q 1730 204 1655 224
-                   Q 1535 258 1430 308
-                   Q 1335 356 1230 378
-                   Q 1120 400 1020 422
-                   Q 920 445 810 465
-                   Q 655 488 505 448
-                   Q 375 412 245 358
-                   Q 125 308 0 320 Z"
-                fill="url(#hillMainGrad)" stroke="#1E474D" stroke-width="2.8" stroke-linejoin="round" />
+          <!-- Tierra firme / relieve verde oaxaqueño -->
+          <path d="M 0 0 L 2600 0 L 2600 195
+                   Q 2520 189 2435 204
+                   Q 2280 228 2120 274
+                   Q 1970 314 1810 344
+                   Q 1660 374 1500 418
+                   Q 1345 460 1195 428
+                   Q 1045 396 905 424
+                   Q 745 456 585 438
+                   Q 435 420 285 356
+                   Q 145 294 0 312 Z"
+                fill="url(#hillRomoGrad)" stroke="#173E44" stroke-width="3" stroke-linejoin="round" />
 
-          <!-- Cadenas montañosas y lomas geométricas al norte -->
-          <g stroke="#1E474D" stroke-width="2.2" stroke-linejoin="round">
-            <polygon points="90,220 230,95 370,220" fill="#8BB246" />
-            <polygon points="230,95 370,220 275,220" fill="#6F9433" />
-
-            <polygon points="360,245 535,85 710,245" fill="#97BE4E" />
-            <polygon points="535,85 710,245 595,245" fill="#779C38" />
-
-            <polygon points="730,260 915,105 1100,260" fill="#8BB246" />
-            <polygon points="915,105 1100,260 975,260" fill="#6C9031" />
-
-            <polygon points="1130,235 1310,80 1490,235" fill="#97BE4E" />
-            <polygon points="1310,80 1490,235 1365,235" fill="#779C38" />
-
-            <polygon points="1480,195 1640,65 1795,195" fill="#8BB246" />
-            <polygon points="1640,65 1795,195 1685,195" fill="#6C9031" />
+          <!-- Franjas de arena destacadas por playa -->
+          <g stroke="#173E44" stroke-width="2.4" stroke-linejoin="round">
+            <path d="M 195 335 Q 275 322 355 362 Q 280 392 195 372 Z" fill="url(#sandGrad)" />
+            <path d="M 485 408 Q 575 415 660 442 Q 575 468 485 445 Z" fill="url(#sandGrad)" />
+            <path d="M 760 435 Q 855 430 945 425 Q 855 462 760 465 Z" fill="url(#sandGrad)" />
+            <path d="M 1035 428 C 1065 428 1085 385 1115 385 C 1145 385 1165 428 1195 428 Z" fill="#7D8D96" />
+            <path d="M 1215 432 Q 1300 442 1385 448 Q 1300 475 1215 462 Z" fill="url(#sandGrad)" />
+            <!-- Playa San Agustinillo (primera playa a la derecha de Mazunte) -->
+            <path d="M 1465 424 Q 1525 402 1585 415 Q 1645 395 1705 405 Q 1645 442 1585 442 Q 1525 452 1465 448 Z" fill="url(#sandGrad)" />
+            <path d="M 1765 348 Q 1895 320 2025 285 Q 2025 325 1895 362 Q 1765 384 1765 376 Z" fill="url(#sandGrad)" />
+            <path d="M 2085 278 Q 2165 252 2245 232 Q 2245 272 2165 295 Q 2085 312 2085 304 Z" fill="url(#sandGrad)" />
+            <path d="M 2315 212 Q 2405 188 2495 188 Q 2495 228 2405 238 Q 2315 245 2315 238 Z" fill="url(#sandGrad)" />
           </g>
 
-          <!-- Carretera costera y senderos hacia Mazunte y Punta Cometa -->
-          <path d="M 60 250
-                   Q 230 275 390 295
-                   Q 570 315 730 335
-                   Q 815 345 815 468"
-                fill="none" stroke="#FFF9ED" stroke-width="11" stroke-linecap="round" opacity="0.92" />
-          <path d="M 60 250
-                   Q 230 275 390 295
-                   Q 570 315 730 335
-                   Q 815 345 815 468"
-                fill="none" stroke="#1E474D" stroke-width="2.5" stroke-dasharray="9 7" stroke-linecap="round" />
+          <!-- Cerros con cimas romas y chatas -->
+          <g stroke="#173E44" stroke-width="2.6" stroke-linejoin="round">
+            <path d="M 90 225 C 135 225 170 128 230 124 L 360 124 C 420 128 455 225 500 225 Z" fill="url(#hillRomoGrad)" />
+            <path d="M 320 124 L 360 124 C 420 128 455 225 500 225 L 385 225 C 355 172 338 142 320 124 Z" fill="url(#hillChatoShade)" opacity="0.6" />
 
-          <!-- Camino costero hacia el este (San Agustinillo / Zipolite / Estacahuite) -->
-          <path d="M 815 345
-                   Q 970 360 1120 345
-                   Q 1270 330 1385 305
-                   Q 1490 280 1620 225"
-                fill="none" stroke="#FFF9ED" stroke-width="9.5" stroke-linecap="round" opacity="0.9" />
-          <path d="M 815 345
-                   Q 970 360 1120 345
-                   Q 1270 330 1385 305
-                   Q 1490 280 1620 225"
-                fill="none" stroke="#1E474D" stroke-width="2.3" stroke-dasharray="8 6" stroke-linecap="round" />
+            <path d="M 540 245 C 595 245 635 110 715 106 L 875 106 C 955 110 995 245 1045 245 Z" fill="url(#hillRomoGrad)" />
+            <path d="M 830 106 L 875 106 C 955 110 995 245 1045 245 L 915 245 C 880 180 855 135 830 106 Z" fill="url(#hillChatoShade)" opacity="0.6" />
 
-          <!-- Sendero empedrado rústico de Mazunte hacia Playa Mermejita y Punta Cometa -->
-          <path d="M 815 468
-                   Q 710 472 645 452
-                   Q 595 436 565 485"
-                fill="none" stroke="#D99B52" stroke-width="7" stroke-linecap="round" />
-          <path d="M 815 468
-                   Q 710 472 645 452
-                   Q 595 436 565 485"
-                fill="none" stroke="#1E474D" stroke-width="2" stroke-dasharray="5 5" stroke-linecap="round" />
+            <path d="M 1110 250 C 1165 250 1210 132 1285 128 L 1435 128 C 1510 132 1550 250 1605 250 Z" fill="url(#hillRomoGrad)" />
+            <path d="M 1390 128 L 1435 128 C 1510 132 1550 250 1605 250 L 1475 250 C 1440 190 1415 152 1390 128 Z" fill="url(#hillChatoShade)" opacity="0.6" />
 
-          <!-- Etiquetas geográficas en el mapa -->
-          <g font-family="Fredoka, Inter, sans-serif" font-weight="700" fill="#1E474D" opacity="0.82">
-            <text x="86" y="618" font-size="22" letter-spacing="2">OCÉANO PACÍFICO</text>
-            <text x="1475" y="545" font-size="18" letter-spacing="1.5">BAHÍAS DE OAXACA</text>
-            <text x="615" y="405" font-size="14" fill="#284B24">Sendero Punta Cometa</text>
+            <path d="M 1660 225 C 1715 225 1760 104 1840 100 L 1985 100 C 2065 104 2105 225 2155 225 Z" fill="url(#hillRomoGrad)" />
+            <path d="M 1940 100 L 1985 100 C 2065 104 2105 225 2155 225 L 2025 225 C 1990 165 1965 125 1940 100 Z" fill="url(#hillChatoShade)" opacity="0.6" />
+
+            <path d="M 2180 195 C 2230 195 2270 108 2340 104 L 2490 104 C 2545 106 2580 145 2600 195 Z" fill="url(#hillRomoGrad)" />
           </g>
 
-          <!-- Ilustraciones temáticas costeras -->
-          <!-- Pozas naturales entre rocas en Playa Agua Blanca -->
-          <g transform="translate(185, 366)" filter="url(#softShadow)">
-            <ellipse cx="0" cy="8" rx="34" ry="12" fill="#4BB4C2" stroke="#1E474D" stroke-width="2.2" />
-            <ellipse cx="38" cy="14" rx="22" ry="9" fill="#5CC4D1" stroke="#1E474D" stroke-width="2" />
-            <path d="M -38 6 Q -24 -4 -8 4 Q 6 -5 22 6 Q 36 -2 54 10" fill="#8C7A6B" stroke="#1E474D" stroke-width="2" />
+          <!-- Carretera costera principal y desvíos -->
+          <path id="coastHighwayMain"
+                d="M 45 235
+                   Q 320 272 575 302
+                   Q 840 334 1115 342
+                   Q 1295 346 1585 335
+                   Q 1845 315 2125 255
+                   Q 2365 202 2565 195"
+                fill="none" stroke="#FFF9ED" stroke-width="13" stroke-linecap="round" opacity="0.95" />
+          <path d="M 45 235
+                   Q 320 272 575 302
+                   Q 840 334 1115 342
+                   Q 1295 346 1585 335
+                   Q 1845 315 2125 255
+                   Q 2365 202 2565 195"
+                fill="none" stroke="#173E44" stroke-width="2.8" stroke-dasharray="11 9" stroke-linecap="round" />
+
+          <!-- Ramal de Mazunte hacia su playa -->
+          <path d="M 1295 346 Q 1295 405 1295 452"
+                fill="none" stroke="#FFF9ED" stroke-width="10" stroke-linecap="round" opacity="0.92" />
+          <path d="M 1295 346 Q 1295 405 1295 452"
+                fill="none" stroke="#173E44" stroke-width="2.5" stroke-dasharray="8 6" stroke-linecap="round" />
+
+          <!-- Camino empedrado rústico hacia Mermejita y Punta Cometa -->
+          <path d="M 1295 452
+                   Q 1085 452 965 445
+                   Q 905 442 855 452"
+                fill="none" stroke="#D99B52" stroke-width="8" stroke-linecap="round" />
+          <path d="M 1295 452
+                   Q 1085 452 965 445
+                   Q 905 442 855 452"
+                fill="none" stroke="#173E44" stroke-width="2.3" stroke-dasharray="5 5" stroke-linecap="round" />
+
+          <!-- Etiquetas geográficas grandes -->
+          <g font-family="Fredoka, Inter, sans-serif" font-weight="700" fill="#173E44" opacity="0.88">
+            <text x="115" y="685" font-size="30" letter-spacing="2">OCÉANO PACÍFICO</text>
+            <text x="2140" y="615" font-size="25" letter-spacing="1.5">BAHÍAS DE OAXACA</text>
+            <text x="955" y="388" font-size="19" fill="#21421E">Camino Punta Cometa / Mermejita</text>
           </g>
 
-          <!-- Mirador Punta Cometa / Atardecer cerca de Mermejita -->
-          <g transform="translate(655, 422)" filter="url(#softShadow)">
-            <polygon points="-24,18 0,-12 24,18" fill="#7D8C94" stroke="#1E474D" stroke-width="2.2" />
-            <circle cx="0" cy="-22" r="9" fill="#F7C744" stroke="#1E474D" stroke-width="2" />
+          <!-- Ilustraciones costeras de apoyo -->
+          <g transform="translate(260, 355)" filter="url(#softShadow)">
+            <ellipse cx="0" cy="6" rx="34" ry="12" fill="#4BB4C2" stroke="#173E44" stroke-width="2.2" />
+            <ellipse cx="38" cy="12" rx="22" ry="9" fill="#5CC4D1" stroke="#173E44" stroke-width="2" />
+            <path d="M -38 5 Q -24 -5 -8 3 Q 6 -6 22 5 Q 36 -3 54 9" fill="#8C7A6B" stroke="#173E44" stroke-width="2" />
           </g>
 
-          <!-- Tortuga marina en Mazunte -->
-          <g transform="translate(888, 558)" filter="url(#softShadow)">
-            <ellipse cx="0" cy="0" rx="22" ry="15" fill="#4B9B6E" stroke="#1E474D" stroke-width="2.3" />
-            <ellipse cx="0" cy="0" rx="13" ry="9" fill="#75C295" stroke="#1E474D" stroke-width="1.6" />
-            <circle cx="24" cy="-2" r="7" fill="#5CB080" stroke="#1E474D" stroke-width="2" />
-            <circle cx="26" cy="-4" r="1.8" fill="#1E474D" />
-            <ellipse cx="-14" cy="-14" rx="8" ry="4" transform="rotate(-25 -14 -14)" fill="#5CB080" stroke="#1E474D" stroke-width="1.8" />
-            <ellipse cx="-14" cy="14" rx="8" ry="4" transform="rotate(25 -14 14)" fill="#5CB080" stroke="#1E474D" stroke-width="1.8" />
-            <ellipse cx="10" cy="-14" rx="8" ry="4" transform="rotate(20 10 -14)" fill="#5CB080" stroke="#1E474D" stroke-width="1.8" />
-            <ellipse cx="10" cy="14" rx="8" ry="4" transform="rotate(-20 10 14)" fill="#5CB080" stroke="#1E474D" stroke-width="1.8" />
+          <g transform="translate(1115, 368)" filter="url(#softShadow)">
+            <circle cx="0" cy="0" r="11" fill="#F7C744" stroke="#173E44" stroke-width="2.2" />
           </g>
 
-          <!-- Palapa de playa junto a Zipolite -->
-          <g transform="translate(1258, 344)" filter="url(#softShadow)">
+          <!-- Indicador permanente de Mazunte (punto de partida) -->
+          <g id="mazuntePermanentMarker" transform="translate(1295, 452)" filter="url(#pinDropShadow)">
+            <g transform="translate(-46, 2)">
+              <path d="M 0 0 Q -4 -24 2 -45" fill="none" stroke="#6E4226" stroke-width="4.8" stroke-linecap="round" />
+              <path d="M 2 -45 Q -19 -55 -30 -38 Q -13 -42 2 -45 Z" fill="#4E9B47" stroke="#173E44" stroke-width="1.9" stroke-linejoin="round" />
+              <path d="M 2 -45 Q -9 -65 -26 -57 Q -9 -55 2 -45 Z" fill="#63B558" stroke="#173E44" stroke-width="1.9" stroke-linejoin="round" />
+              <path d="M 2 -45 Q 17 -67 32 -53 Q 15 -53 2 -45 Z" fill="#63B558" stroke="#173E44" stroke-width="1.9" stroke-linejoin="round" />
+              <path d="M 2 -45 Q 25 -49 34 -32 Q 16 -37 2 -45 Z" fill="#4E9B47" stroke="#173E44" stroke-width="1.9" stroke-linejoin="round" />
+            </g>
+            <g transform="translate(0, 0)">
+              <path d="M 0 0 C -17 -19 -23 -32 -23 -41 A 23 23 0 1 1 23 -41 C 23 -32 17 -19 0 0 Z"
+                    fill="#F7C744" stroke="#173E44" stroke-width="2.6" stroke-linejoin="round" />
+              <circle cx="0" cy="-41" r="13.5" fill="#FFF9ED" stroke="#173E44" stroke-width="2" />
+              <circle cx="0" cy="-41" r="5.5" fill="#E86340" stroke="#173E44" stroke-width="1.5" />
+            </g>
+          </g>
+
+          <!-- Palapa en Zipolite -->
+          <g transform="translate(1900, 326)" filter="url(#softShadow)">
             <line x1="-14" y1="0" x2="-14" y2="22" stroke="#7A4928" stroke-width="3.5" />
             <line x1="14" y1="0" x2="14" y2="22" stroke="#7A4928" stroke-width="3.5" />
-            <path d="M -26 2 Q 0 -18 26 2 Z" fill="#E8B84B" stroke="#1E474D" stroke-width="2.2" />
+            <path d="M -26 2 Q 0 -18 26 2 Z" fill="#E8B84B" stroke="#173E44" stroke-width="2.2" />
           </g>
 
-          <!-- Surfista en las olas de Playa San Agustinillo -->
-          <g transform="translate(1345, 428)" filter="url(#softShadow)">
+          <!-- Surfista en San Agustinillo (desplazado a la derecha de la bahía para no encimarse con el pin) -->
+          <g transform="translate(1642, 422)" filter="url(#softShadow)">
             <path d="M -22 8 Q -10 0 0 8 T 22 8" fill="none" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" />
-            <ellipse cx="0" cy="4" rx="18" ry="5" transform="rotate(-12)" fill="#F7C744" stroke="#1E474D" stroke-width="2" />
-            <circle cx="2" cy="-16" r="5" fill="#F4B896" stroke="#1E474D" stroke-width="1.8" />
-            <path d="M 2 -11 L -2 1 L 8 4" fill="none" stroke="#1E474D" stroke-width="2.5" stroke-linecap="round" />
+            <ellipse cx="0" cy="4" rx="18" ry="5" transform="rotate(-12)" fill="#F7C744" stroke="#173E44" stroke-width="2" />
+            <circle cx="2" cy="-16" r="5" fill="#F4B896" stroke="#173E44" stroke-width="1.8" />
+            <path d="M 2 -11 L -2 1 L 8 4" fill="none" stroke="#173E44" stroke-width="2.5" stroke-linecap="round" />
           </g>
 
-          <!-- Camioneta pasajera / transporte local en ruta costera -->
-          <g transform="translate(965, 312)" filter="url(#softShadow)">
-            <rect x="-24" y="-14" width="48" height="22" rx="6" fill="#F7C744" stroke="#1E474D" stroke-width="2.2" />
-            <rect x="-18" y="-10" width="12" height="9" rx="2" fill="#FFF9ED" stroke="#1E474D" stroke-width="1.5" />
-            <rect x="-3" y="-10" width="12" height="9" rx="2" fill="#FFF9ED" stroke="#1E474D" stroke-width="1.5" />
-            <rect x="12" y="-10" width="9" height="9" rx="2" fill="#FFF9ED" stroke="#1E474D" stroke-width="1.5" />
-            <circle cx="-13" cy="9" r="5.5" fill="#1E474D" />
-            <circle cx="14" cy="9" r="5.5" fill="#1E474D" />
-          </g>
+          <!-- Capa dinámica de vehículos -->
+          <g id="vehiclesLayer"></g>
 
-          <!-- Árboles y palmeras decorativas -->
-          <g stroke="#1E474D" stroke-width="2">
-            <rect x="315" y="210" width="5" height="16" fill="#7A4928" />
-            <circle cx="317" cy="202" r="13" fill="#5D9B3A" />
+          <!-- Capa superior de nubes -->
+          <g id="cloudsLayer"></g>
 
-            <rect x="745" y="245" width="5" height="16" fill="#7A4928" />
-            <circle cx="747" cy="237" r="14" fill="#6AA843" />
-
-            <rect x="1115" y="255" width="5" height="16" fill="#7A4928" />
-            <circle cx="1117" cy="247" r="13" fill="#5D9B3A" />
-
-            <rect x="1575" y="185" width="5" height="16" fill="#7A4928" />
-            <circle cx="1577" cy="177" r="14" fill="#6AA843" />
-          </g>
-
-          <!-- Capa donde JavaScript inyecta los 7 pines interactivos -->
+          <!-- Capa superior dedicada a los pines interactivos -->
           <g id="pinsLayer"></g>
         </svg>
       </div>
     </div>
 
-    <!-- Barra superior flotante compacta -->
-    <header class="pointer-events-none fixed top-0 left-0 right-0 z-20 p-3 sm:p-4 flex items-start justify-between gap-2">
-      <div class="pointer-events-auto bg-[#FFF9ED]/95 backdrop-blur-md border-2 border-[#1E474D] rounded-2xl px-3.5 py-2.5 shadow-[0_6px_0_#1E474D] max-w-[78vw] sm:max-w-md">
+    <!-- Barra superior flotante -->
+    <header class="pointer-events-none fixed top-0 left-0 right-0 z-20 p-3 sm:p-4 flex items-start justify-between gap-2.5">
+      <div class="pointer-events-auto bg-[#FFF9ED]/95 backdrop-blur-md border-2 border-[#173E44] rounded-2xl px-4 py-3 shadow-[0_6px_0_#173E44] max-w-[80vw] sm:max-w-lg">
         <div class="flex items-center gap-2">
-          <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-[#F7C744] border border-[#1E474D] text-xs font-extrabold">
+          <span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-[#F7C744] border border-[#173E44] text-xs font-extrabold">
             OAX
           </span>
-          <h1 class="font-display text-base sm:text-lg font-bold text-[#1E474D] leading-tight truncate">
+          <h1 class="font-display text-lg sm:text-xl font-bold text-[#173E44] leading-tight truncate">
             Costa de Oaxaca · Desde Mazunte
           </h1>
         </div>
-        <p class="text-[11px] sm:text-xs font-medium text-[#2E5A61] mt-0.5 leading-snug">
-          Toca un pin para ver su tiempo desde Mazunte y abrir su ficha.
+        <p class="text-xs sm:text-sm font-semibold text-[#2B5860] mt-1 leading-snug">
+          Toca un pin para ver tiempo y costos desde Mazunte y abrir su ventana.
         </p>
       </div>
 
-      <!-- Controles de zoom y recentrado -->
+      <!-- Controles táctiles de zoom y centrado -->
       <div class="pointer-events-auto flex flex-col gap-2">
         <button id="zoomInBtn" type="button" aria-label="Acercar mapa"
-                class="w-11 h-11 rounded-2xl bg-[#FFF9ED] hover:bg-[#F7C744] active:translate-y-0.5 border-2 border-[#1E474D] shadow-[0_4px_0_#1E474D] flex items-center justify-center text-xl font-extrabold text-[#1E474D] transition">
+                class="w-12 h-12 rounded-2xl bg-[#FFF9ED] hover:bg-[#F7C744] active:translate-y-0.5 border-2 border-[#173E44] shadow-[0_4px_0_#173E44] flex items-center justify-center text-2xl font-extrabold text-[#173E44] transition">
           +
         </button>
         <button id="zoomOutBtn" type="button" aria-label="Alejar mapa"
-                class="w-11 h-11 rounded-2xl bg-[#FFF9ED] hover:bg-[#F7C744] active:translate-y-0.5 border-2 border-[#1E474D] shadow-[0_4px_0_#1E474D] flex items-center justify-center text-xl font-extrabold text-[#1E474D] transition">
+                class="w-12 h-12 rounded-2xl bg-[#FFF9ED] hover:bg-[#F7C744] active:translate-y-0.5 border-2 border-[#173E44] shadow-[0_4px_0_#173E44] flex items-center justify-center text-2xl font-extrabold text-[#173E44] transition">
           −
         </button>
         <button id="resetViewBtn" type="button" aria-label="Centrar vista en Mazunte"
-                class="w-11 h-11 rounded-2xl bg-[#E96B4A] hover:bg-[#d85b3a] active:translate-y-0.5 border-2 border-[#1E474D] shadow-[0_4px_0_#1E474D] flex items-center justify-center text-base font-extrabold text-white transition"
+                class="w-12 h-12 rounded-2xl bg-[#E86340] hover:bg-[#d55432] active:translate-y-0.5 border-2 border-[#173E44] shadow-[0_4px_0_#173E44] flex items-center justify-center text-lg font-extrabold text-white transition"
                 title="Centrar en Mazunte">
           ⌖
         </button>
@@ -433,100 +444,110 @@
 
     <!-- Carrusel inferior de destinos (Oeste a Este) -->
     <section aria-label="Destinos de la ruta costera"
-             class="pointer-events-none fixed bottom-0 left-0 right-0 z-20 pb-3 pt-2 bg-gradient-to-t from-[#1E474D]/55 via-[#1E474D]/15 to-transparent">
-      <div id="destinationsCarousel"
-           class="pointer-events-auto flex gap-2.5 overflow-x-auto no-scrollbar px-3 sm:px-5 snap-x snap-mandatory">
-        <!-- Tarjetas generadas dinámicamente -->
+             class="pointer-events-none fixed bottom-0 left-0 right-0 z-20 pb-3 pt-2 bg-gradient-to-t from-[#173E44]/55 via-[#173E44]/15 to-transparent">
+      <div class="relative pointer-events-auto flex items-center gap-2 px-2 sm:px-4">
+        <button id="scrollCarouselLeftBtn" type="button" aria-label="Deslizar tarjetas hacia la izquierda"
+                class="shrink-0 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-[#FFF9ED] hover:bg-[#F7C744] active:translate-y-0.5 border-2 border-[#173E44] shadow-[0_3px_0_#173E44] flex items-center justify-center text-lg font-black text-[#173E44] transition z-10">
+          ‹
+        </button>
+
+        <div id="destinationsCarousel"
+             class="flex-1 flex gap-3 overflow-x-auto no-scrollbar px-1 py-1 scroll-smooth">
+        </div>
+
+        <button id="scrollCarouselRightBtn" type="button" aria-label="Deslizar tarjetas hacia la derecha"
+                class="shrink-0 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-[#FFF9ED] hover:bg-[#F7C744] active:translate-y-0.5 border-2 border-[#173E44] shadow-[0_3px_0_#173E44] flex items-center justify-center text-lg font-black text-[#173E44] transition z-10">
+          ›
+        </button>
       </div>
     </section>
 
-    <!-- Ventana emergente (Bottom-Sheet en móvil / Modal en escritorio) -->
+    <!-- Ventana emergente -->
     <div id="detailModalBackdrop"
-         class="hidden fixed inset-0 z-40 bg-[#143237]/60 backdrop-blur-[2px] flex items-end md:items-center justify-center p-0 md:p-6"
+         class="hidden fixed inset-0 z-40 bg-[#112B30]/60 backdrop-blur-[2px] flex items-end md:items-center justify-center p-0 md:p-6"
          role="dialog" aria-modal="true" aria-labelledby="modalTitle">
       <div id="detailModalCard"
-           class="sheet-enter w-full md:max-w-xl max-h-[88vh] md:max-h-[85vh] bg-[#FFF9ED] border-t-4 md:border-4 border-[#1E474D] rounded-t-3xl md:rounded-3xl shadow-[0_-8px_30px_rgba(0,0,0,0.28)] md:shadow-[0_12px_0_#1E474D] flex flex-col overflow-hidden">
+           class="sheet-enter w-full md:max-w-xl max-h-[90vh] md:max-h-[86vh] bg-[#FFF9ED] border-t-4 md:border-4 border-[#173E44] rounded-t-3xl md:rounded-3xl shadow-[0_-8px_30px_rgba(0,0,0,0.28)] md:shadow-[0_12px_0_#173E44] flex flex-col overflow-hidden">
 
-        <!-- Tirador superior para móvil -->
         <div class="md:hidden pt-2.5 pb-1 flex justify-center">
-          <span class="w-12 h-1.5 rounded-full bg-[#1E474D]/25"></span>
+          <span class="w-14 h-1.5 rounded-full bg-[#173E44]/25"></span>
         </div>
 
-        <!-- Cabecera de la ventana emergente -->
-        <div class="px-5 pt-2 pb-3.5 border-b-2 border-[#1E474D]/15 flex items-start justify-between gap-3 bg-[#FFFDF8]">
+        <div class="px-5 pt-2 pb-4 border-b-2 border-[#173E44]/15 flex items-start justify-between gap-3 bg-[#FFFDF8]">
           <div class="min-w-0 flex-1">
-            <div class="flex flex-wrap items-center gap-1.5 mb-1">
+            <div class="flex flex-wrap items-center gap-2 mb-1.5">
               <span id="modalBadge"
-                    class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-[#F7C744] text-[#1E474D] border border-[#1E474D]">
-                📍 Localidad
+                    class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs sm:text-sm font-extrabold bg-[#F7C744] text-[#173E44] border border-[#173E44]">
+                📍 Playa
               </span>
               <span id="modalRating"
-                    class="hidden inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-[#FFF2CC] text-[#1E474D] border border-[#1E474D]/40">
+                    class="hidden inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs sm:text-sm font-extrabold bg-[#FFF2CC] text-[#173E44] border border-[#173E44]/40">
                 ★ 4.7
               </span>
             </div>
 
-            <h2 id="modalTitle" class="font-display text-xl sm:text-2xl font-bold text-[#1E474D] leading-snug">
-              Mazunte (punto de partida)
+            <h2 id="modalTitle" class="font-display text-2xl sm:text-[26px] font-bold text-[#173E44] leading-snug">
+              Destino
             </h2>
 
-            <!-- Destacado claro del tiempo de llegada desde Mazunte -->
-            <div class="mt-2.5 px-3.5 py-2.5 rounded-2xl bg-[#E96B4A]/12 border-2 border-[#E96B4A] flex items-start gap-2.5">
-              <span class="text-base leading-none mt-0.5" aria-hidden="true">⏱️</span>
+            <div class="mt-3 px-4 py-3 rounded-2xl bg-[#E86340]/12 border-2 border-[#E86340] flex items-start gap-2.5">
+              <span class="text-lg leading-none mt-0.5" aria-hidden="true">⏱️</span>
               <div class="min-w-0">
-                <div class="text-[11px] font-extrabold uppercase tracking-wider text-[#C84A29]">
-                  Tiempo de llegada desde Mazunte
+                <div class="text-xs font-extrabold uppercase tracking-wider text-[#C44625]">
+                  Tiempo y costos desde Mazunte
                 </div>
-                <p id="modalHeroTime" class="text-xs sm:text-sm font-extrabold text-[#1E474D] leading-snug mt-0.5">
-                  0 minutos (punto de partida).
+                <p id="modalHeroTime" class="text-sm sm:text-base font-extrabold text-[#173E44] leading-snug mt-0.5">
+                  —
                 </p>
               </div>
             </div>
 
-            <p id="modalStatus" class="hidden text-xs font-bold text-[#257342] mt-1.5"></p>
+            <p id="modalStatus" class="hidden text-xs sm:text-sm font-bold text-[#257342] mt-2"></p>
           </div>
 
           <button id="closeModalBtn" type="button" aria-label="Cerrar ventana"
-                  class="w-10 h-10 shrink-0 rounded-2xl bg-[#FFF9ED] hover:bg-[#F7C744] active:translate-y-0.5 border-2 border-[#1E474D] shadow-[0_3px_0_#1E474D] flex items-center justify-center text-lg font-black text-[#1E474D] transition">
+                  class="w-11 h-11 shrink-0 rounded-2xl bg-[#FFF9ED] hover:bg-[#F7C744] active:translate-y-0.5 border-2 border-[#173E44] shadow-[0_3px_0_#173E44] flex items-center justify-center text-xl font-black text-[#173E44] transition">
             ✕
           </button>
         </div>
 
-        <!-- Cuerpo desplazable con la información completa -->
-        <div id="modalBody" class="px-5 py-4 overflow-y-auto space-y-3.5 text-sm text-[#1E474D]">
-          <p id="modalDescription" class="text-sm sm:text-[15px] leading-relaxed font-medium text-[#1E474D]"></p>
+        <div id="modalBody" class="px-5 py-4 overflow-y-auto space-y-4 text-base text-[#173E44]">
+          <p id="modalDescription" class="text-base sm:text-[17px] leading-relaxed font-medium text-[#173E44]"></p>
 
-          <div class="p-3.5 rounded-2xl bg-[#F3EBD8] border border-[#1E474D]/20">
-            <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#C84A29] mb-1">
-              ⏱️ Tiempos desde Mazunte
+          <div class="p-4 rounded-2xl bg-[#F3EBD8] border border-[#173E44]/20">
+            <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[#C44625] mb-1.5">
+              🚕 Traslado, tiempos y tarifas desde Mazunte
             </h3>
-            <p id="modalTimes" class="text-xs sm:text-sm leading-relaxed font-medium"></p>
+            <p id="modalTimes" class="text-sm sm:text-base leading-relaxed font-medium"></p>
           </div>
 
-          <div class="p-3.5 rounded-2xl bg-[#E7F5F2] border border-[#1E474D]/20">
-            <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#1E6B5B] mb-1">
+          <div class="p-4 rounded-2xl bg-[#E9F6F7] border border-[#173E44]/20">
+            <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[#1B5E68] mb-1.5">
               🌊 Hacer / disfrutar
             </h3>
-            <p id="modalDo" class="text-xs sm:text-sm leading-relaxed font-medium"></p>
+            <p id="modalDo" class="text-sm sm:text-base leading-relaxed font-medium"></p>
           </div>
 
-          <div class="p-3.5 rounded-2xl bg-[#FFF3D6] border border-[#1E474D]/20">
-            <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#9A5B13] mb-1">
+          <div class="p-4 rounded-2xl bg-[#FFF3D6] border border-[#173E44]/20">
+            <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[#9A6208] mb-1.5">
               🍽️ Probar / visitar
             </h3>
-            <p id="modalEat" class="text-xs sm:text-sm leading-relaxed font-medium"></p>
+            <p id="modalEat" class="text-sm sm:text-base leading-relaxed font-medium"></p>
           </div>
         </div>
 
-        <!-- Pie de la ventana emergente para avanzar entre destinos -->
-        <div class="px-5 py-3 border-t-2 border-[#1E474D]/15 bg-[#FFFDF8] flex items-center justify-between gap-2">
+        <div class="px-5 py-3.5 border-t-2 border-[#173E44]/15 bg-[#FFFDF8] flex items-center justify-between gap-3">
           <button id="prevPlaceBtn" type="button"
-                  class="px-3.5 py-2.5 rounded-xl bg-[#FFF9ED] hover:bg-[#F7C744] active:translate-y-0.5 border-2 border-[#1E474D] shadow-[0_3px_0_#1E474D] text-xs sm:text-sm font-extrabold text-[#1E474D] transition">
+                  class="px-4 py-2.5 rounded-xl bg-[#FFF9ED] hover:bg-[#F7C744] active:translate-y-0.5 border-2 border-[#173E44] shadow-[0_3px_0_#173E44] text-sm font-extrabold text-[#173E44] transition">
             ← Anterior
           </button>
-          <span id="modalCounter" class="text-xs font-bold text-[#2E5A61]">1 / 7</span>
+
+          <span id="modalCounter" class="text-xs sm:text-sm font-extrabold text-[#2B5860]">
+            1 / 8
+          </span>
+
           <button id="nextPlaceBtn" type="button"
-                  class="px-3.5 py-2.5 rounded-xl bg-[#E96B4A] hover:bg-[#d85b3a] active:translate-y-0.5 border-2 border-[#1E474D] shadow-[0_3px_0_#1E474D] text-xs sm:text-sm font-extrabold text-white transition">
+                  class="px-4 py-2.5 rounded-xl bg-[#F7C744] hover:bg-[#f2bc2b] active:translate-y-0.5 border-2 border-[#173E44] shadow-[0_3px_0_#173E44] text-sm font-extrabold text-[#173E44] transition">
             Siguiente →
           </button>
         </div>
@@ -538,157 +559,174 @@
     (function () {
       'use strict';
 
-      // Datos de los 7 destinos ordenados de Oeste a Este
+      // Orden de Oeste a Este:
+      // 1. Agua Blanca | 2. Ventanilla | 3. Mermejita | 4. Punta Cometa
+      // [Mazunte en x: 1295, y: 452]
+      // 5. San Agustinillo (primera playa a la derecha de Mazunte) | 6. Zipolite | 7. Playa Panteón | 8. Estacahuite
       const PLACES = [
         {
           id: 'agua-blanca',
-          num: 7,
-          title: 'Playa Agua Blanca (límite oeste)',
+          num: 1,
+          title: 'Agua Blanca (límite oeste)',
           shortName: 'Agua Blanca',
           category: '🏖️ Playa pública',
           rating: '4.7',
-          status: 'Open · Closes 8:00 PM',
+          status: 'Abierto · Cierra 8:00 PM',
           emoji: '🪨',
-          pinTimeSummary: '35–45m priv · 50–75m púb',
-          x: 225,
-          y: 416,
-          isOrigin: false,
+          pinTimeSummary: '35–45m auto · Taxi $660 · 2 pasajeras $50',
+          x: 265,
+          y: 355,
           description:
-            'Playa Agua Blanca se encuentra más alejada hacia el oeste y destaca por sus pozas naturales entre rocas según la marea y un entorno menos urbanizado.',
+            'Agua Blanca se encuentra más alejada hacia el oeste y destaca por sus pozas naturales entre rocas según la marea y un entorno menos urbanizado.',
           times:
-            'Unos 35 a 45 minutos en transporte privado; entre 50 y 75 minutos en transporte público (colectivo o camioneta hacia el desvío y tramo adicional, sin contar taxis).',
+            '35–45 min en auto / 50–75 min en transporte público. Costos desde Mazunte: Taxi $660 | Dos pasajeras, en total $50.',
           doText:
             'Bañarte en las pozas naturales formadas entre las rocas cuando la marea lo permite (acceso libre).',
           eatText:
             'Probar mariscos frescos o pescados en las cocinas y restaurantes de la playa (~$150–$350 MXN por persona).'
         },
         {
+          id: 'ventanilla',
+          num: 2,
+          title: 'Ventanilla',
+          shortName: 'Ventanilla',
+          category: '🌿 Playa y manglar',
+          rating: '4.7',
+          status: null,
+          emoji: '🐊',
+          pinTimeSummary: 'Taxi $200 · 1 pasajera $15 + 20m a pie',
+          x: 565,
+          y: 432,
+          description:
+            'Ventanilla combina una playa extensa con un santuario comunitario de manglar y laguna donde habitan cocodrilos, aves, iguanas y tortugas marinas.',
+          times:
+            'Costos desde Mazunte: Taxi $200 | Una pasajera de $15 más caminata. Pasajera o chivera de 5 min hasta el inicio de la carretera a Ventanilla (en Google Maps: Módulo de Información Turística Estancia en Granjas) y 20 min caminando por la carretera.',
+          doText:
+            'Recorrer el manglar y la laguna en lancha o kayak con guías comunitarios (~$150–$250 MXN por persona) o conocer el vivero de tortugas (~$30–$100 MXN). Precaución con el oleaje en el mar.',
+          eatText:
+            'Disfrutar platillos caseros, pescados o mariscos en comedores locales (~$140–$300 MXN por persona).'
+        },
+        {
           id: 'mermejita',
-          num: 5,
-          title: 'Playa Mermejita',
+          num: 3,
+          title: 'Mermejita',
           shortName: 'Mermejita',
-          category: '📍 playa',
+          category: '📍 Playa',
           rating: '4.7',
           status: null,
           emoji: '🌅',
-          pinTimeSummary: '10m a pie (camino rústico)',
-          x: 565,
-          y: 505,
-          isOrigin: false,
+          pinTimeSummary: '~10m a pie · Camino empedrado rústico',
+          x: 855,
+          y: 448,
           description:
             'Playa Mermejita ofrece una franja amplia de arena con oleaje fuerte de mar abierto y vistas despejadas hacia el horizonte y los atardeceres.',
           times:
-            '10 minutos siguiendo parte del camino hacia Punta Cometa, pero tomando una desviación hacia el mar a medio camino. No es necesario tomar transporte. El camino, eso sí, es empedrado y rústico.',
+            '~10 min caminando por desviación del camino a Punta Cometa (camino empedrado y rústico). No requiere taxi ni pasajera.',
           doText:
             'Caminar por la playa y observar el oleaje o la puesta de sol (acceso libre).',
           eatText:
-            'Llevar una manta para picnic. No se deben hacer fogatas. Hay un par de restaurantes de los hoteles locales con vista a la playa y en ocasiones un bar rústico "Chiringuito" en el extremo Oriente de la playa.'
+            'Llevar una manta para picnic. No se deben hacer fogatas. Hay un par de restaurantes de hoteles locales con vista a la playa y en ocasiones un bar rústico "Chiringuito" en el extremo Oriente.'
         },
         {
-          id: 'mazunte',
+          id: 'punta-cometa',
           num: 4,
-          title: 'Mazunte (punto de partida)',
-          shortName: 'Mazunte',
-          category: '📍 Localidad',
-          rating: null,
+          title: 'Punta Cometa',
+          shortName: 'Punta Cometa',
+          category: '🌅 Mirador de acantilado',
+          rating: '4.9',
           status: null,
-          emoji: '🐢',
-          pinTimeSummary: '0 min · Punto de partida',
-          x: 815,
-          y: 515,
-          isOrigin: true,
+          emoji: '⛰️',
+          pinTimeSummary: '~20m cuesta arriba desde Saborita ($10)',
+          x: 1115,
+          y: 385,
           description:
-            'Mazunte es el punto de origen de estos recorridos y combina playa, senderos naturales, cafés y espacios comunitarios.',
+            'Punta Cometa es el mirador natural más alto de la zona, con acantilados rocosos y vistas abiertas al Pacífico ideales para ver el amanecer y el atardecer.',
           times:
-            '0 minutos (punto de partida).',
+            '~20 min cuesta arriba desde panadería Saborita ($10 entrada; sin líquidos, drones ni mascotas).',
           doText:
-            'Caminar hacia el mirador de Punta Cometa para ver el atardecer o el amanecer (acceso libre). Tomando como referencia la panadería Saborita, en Mazunte, son 20 minutos cuesta arriba por un costo de $10 de entrada. No lleves líquidos, drones ni mascotas.',
+            'Ver el amanecer o el atardecer desde el mirador y observar el horizonte marino (recuerda: $10 entrada; sin líquidos, drones ni mascotas).',
           eatText:
-            'Visitar el Centro Mexicano de la Tortuga (~$25–$50 MXN la entrada) o probar cafés y antojitos locales (~$100–$200 MXN).'
-        },
-        {
-          id: 'panteon',
-          num: 2,
-          title: 'Playa Panteón',
-          shortName: 'Playa Panteón',
-          category: '📍 playa',
-          rating: '4.4',
-          status: null,
-          emoji: '🏊',
-          pinTimeSummary: '10–15m priv · 20–35m púb',
-          x: 1015,
-          y: 472,
-          isOrigin: false,
-          description:
-            'Playa Panteón es una playa de ambiente tranquilo y aguas generalmente más calmas en comparación con otras zonas abiertas de la costa, ideal para descansar y nadar con precaución.',
-          times:
-            'Unos 10 a 15 minutos en transporte privado; entre 20 y 35 minutos en transporte público (colectivo o camioneta sin contar taxis).',
-          doText:
-            'Nadar o descansar junto al agua en un entorno sereno (acceso libre). Playa Panteón es la playa más cercana a Mazunte que ofrece un mar más tranquilo para familias con niños y visitantes que no saben nadar con oleaje fuerte.',
-          eatText:
-            'Probar platillos del mar o bebidas en los restaurantes cercanos (~$150–$300 MXN por persona).'
-        },
-        {
-          id: 'zipolite',
-          num: 6,
-          title: 'Playa Zipolite',
-          shortName: 'Zipolite',
-          category: '📍 Vecindario',
-          rating: null,
-          status: null,
-          emoji: '🌴',
-          pinTimeSummary: '10–15m priv · 15–25m púb',
-          x: 1195,
-          y: 432,
-          isOrigin: false,
-          description:
-            'Playa Zipolite cuenta con una extensa playa de arena dorada, oleaje fuerte y una atmósfera relajada; el nudismo en Zipolite es real pero opcional.',
-          times:
-            'Unos 10 a 15 minutos en transporte privado; entre 15 y 25 minutos en transporte público (pasajera o camioneta sin contar taxis).',
-          doText:
-            'Disfrutar de la playa y el atardecer (acceso libre; recuerda que el nudismo en Zipolite es real pero opcional).',
-          eatText:
-            'Comer pescados, ceviches o bebidas en los restaurantes frente al mar (~$180–$350 MXN por persona).'
+            'Tomar un café, pan o antojitos en Mazunte al regresar (~$100–$220 MXN por persona).'
         },
         {
           id: 'san-agustinillo',
-          num: 3,
-          title: 'Playa San Agustinillo',
+          num: 5,
+          title: 'San Agustinillo',
           shortName: 'San Agustinillo',
-          category: '📍 playa',
+          category: '📍 Playa',
           rating: '4.8',
           status: null,
           emoji: '🏄',
-          pinTimeSummary: '15m a pie · 5m pasajera',
-          x: 1385,
-          y: 358,
-          isOrigin: false,
+          pinTimeSummary: 'Taxi $100 · Pasajera $20 · 15m pie / 5m pasajera',
+          x: 1555,
+          y: 410,
           description:
             'Playa San Agustinillo se reparte en tres pequeñas bahías con arena dorada y un ambiente relajado de pueblo costero.',
           times:
-            '15 minutos caminando o 5 en (pasajera, chivera). No se puede llegar caminando por la costa desde Mazunte debido a las formaciones rocosas.',
+            '15 min caminando o 5 min en pasajera/chivera (no por la costa directa por rocas). Costos desde Mazunte: Taxi $100 | Una pasajera de $20.',
           doText:
             'Tomar una clase de surf o rentar tabla en zonas de oleaje moderado (~$400–$600 MXN una clase grupal).',
           eatText:
             'Disfrutar de mariscos o desayunos frente al mar en restaurantes locales (~$150–$300 MXN por persona).'
         },
         {
+          id: 'zipolite',
+          num: 6,
+          title: 'Zipolite',
+          shortName: 'Zipolite',
+          category: '📍 Vecindario',
+          rating: null,
+          status: null,
+          emoji: '🌴',
+          pinTimeSummary: 'Taxi $200 · Pasajera $20 · 10–15m auto',
+          x: 1895,
+          y: 332,
+          description:
+            'Playa Zipolite cuenta con una extensa playa de arena dorada, oleaje fuerte y una atmósfera relajada; nudismo real pero opcional.',
+          times:
+            '10–15 min auto / 15–25 min pasajera o camioneta; nudismo real pero opcional. Costos desde Mazunte: Taxi $200 | Una pasajera de $20.',
+          doText:
+            'Disfrutar de la playa y el atardecer (acceso libre; recuerda que el nudismo en Zipolite es real pero opcional).',
+          eatText:
+            'Comer pescados, ceviches o bebidas en los restaurantes frente al mar (~$180–$350 MXN por persona).'
+        },
+        {
+          id: 'panteon',
+          num: 7,
+          title: 'Playa Panteón',
+          shortName: 'Playa Panteón',
+          category: '📍 Playa',
+          rating: '4.4',
+          status: null,
+          emoji: '🏊',
+          pinTimeSummary: 'Taxi $300 · 2 pasajeras $50 · 10–15m auto',
+          x: 2165,
+          y: 262,
+          description:
+            'Playa Panteón es una playa de ambiente tranquilo y aguas más calmas en comparación con otras zonas abiertas de la costa, ideal para descansar y nadar con precaución.',
+          times:
+            '10–15 min auto / 20–35 min transporte público; aguas más calmas. Costos desde Mazunte: Taxi $300 | Dos pasajeras $50 en total.',
+          doText:
+            'Nadar o descansar junto al agua en un entorno sereno (acceso libre). Ofrece aguas más calmas para familias con niños y visitantes que prefieren menor oleaje.',
+          eatText:
+            'Probar platillos del mar o bebidas en los restaurantes cercanos (~$150–$300 MXN por persona).'
+        },
+        {
           id: 'estacahuite',
-          num: 1,
+          num: 8,
           title: 'Estacahuite (límite este)',
           shortName: 'Estacahuite',
           category: '📍 Localidad',
           rating: null,
           status: null,
           emoji: '🤿',
-          pinTimeSummary: '10–15m priv · 25–40m púb',
-          x: 1535,
-          y: 288,
-          isOrigin: false,
+          pinTimeSummary: 'Taxi $450 · 2 pasajeras $50 · 10–15m auto',
+          x: 2405,
+          y: 205,
           description:
             'Estacahuite es una bahía pequeña y recogida cerca de Puerto Ángel, con formaciones rocosas y palapas de mariscos junto al mar.',
           times:
-            'Unos 10 a 15 minutos en transporte privado; entre 25 y 40 minutos en transporte público (colectivo o camioneta sin contar taxis).',
+            '10–15 min auto / 25–40 min transporte público. Costos desde Mazunte: Taxi $450 | Dos pasajeras $50 en total.',
           doText:
             'Hacer snorkel en la zona rocosa para observar peces tropicales (~$100–$150 MXN la renta de equipo).',
           eatText:
@@ -696,17 +734,36 @@
         }
       ];
 
-      const MAP_WIDTH = 1800;
-      const MAP_HEIGHT = 960;
-      const MIN_SCALE = 0.45;
-      const MAX_SCALE = 2.6;
+      const MAZUNTE_ANCHOR = { x: 1295, y: 452 };
+      const MAP_WIDTH = 2600;
+      const MAP_HEIGHT = 1050;
+      const MAX_SCALE = 2.4;
 
-      // Estado de la vista y selección
+      const viewport = document.getElementById('mapViewport');
+      const canvas = document.getElementById('mapCanvas');
+      const pinsLayer = document.getElementById('pinsLayer');
+      const cloudsLayer = document.getElementById('cloudsLayer');
+      const marineLifeLayer = document.getElementById('marineLifeLayer');
+      const vehiclesLayer = document.getElementById('vehiclesLayer');
+      const carousel = document.getElementById('destinationsCarousel');
+
+      const modalBackdrop = document.getElementById('detailModalBackdrop');
+      const modalCard = document.getElementById('detailModalCard');
+      const closeModalBtn = document.getElementById('closeModalBtn');
+
+      let lastFocusedElement = null;
+
+      function getMinScale() {
+        const vw = viewport.clientWidth || window.innerWidth;
+        const vh = viewport.clientHeight || window.innerHeight;
+        return Math.max(vw / MAP_WIDTH, vh / MAP_HEIGHT, 0.36);
+      }
+
       const state = {
-        scale: 0.85,
-        tx: -520,
-        ty: -210,
-        activeIndex: 2, // Mazunte por defecto
+        scale: 0.72,
+        tx: -650,
+        ty: -160,
+        activeIndex: 4, // San Agustinillo seleccionado por defecto
         isModalOpen: false,
         pointers: new Map(),
         isDragging: false,
@@ -721,51 +778,43 @@
         pinchWorldY: 0
       };
 
-      const viewport = document.getElementById('mapViewport');
-      const canvas = document.getElementById('mapCanvas');
-      const pinsLayer = document.getElementById('pinsLayer');
-      const carousel = document.getElementById('destinationsCarousel');
-
-      const modalBackdrop = document.getElementById('detailModalBackdrop');
-      const modalCard = document.getElementById('detailModalCard');
-
       function clamp(val, min, max) {
         return Math.min(max, Math.max(min, val));
       }
 
-      // Aplica transformación de paneo y zoom y limita los bordes para evitar quedarse fuera del mapa
       function applyTransform() {
         const vw = viewport.clientWidth || window.innerWidth;
         const vh = viewport.clientHeight || window.innerHeight;
+        const minScale = getMinScale();
+        state.scale = clamp(state.scale, minScale, MAX_SCALE);
+
         const scaledW = MAP_WIDTH * state.scale;
         const scaledH = MAP_HEIGHT * state.scale;
 
         if (scaledW <= vw) {
           state.tx = (vw - scaledW) / 2;
         } else {
-          state.tx = clamp(state.tx, vw - scaledW - 80, 80);
+          state.tx = clamp(state.tx, vw - scaledW, 0);
         }
 
         if (scaledH <= vh) {
           state.ty = (vh - scaledH) / 2;
         } else {
-          state.ty = clamp(state.ty, vh - scaledH - 110, 90);
+          state.ty = clamp(state.ty, vh - scaledH, 0);
         }
 
         canvas.style.transform = `translate3d(${state.tx.toFixed(1)}px, ${state.ty.toFixed(1)}px, 0) scale(${state.scale.toFixed(3)})`;
       }
 
-      // Centra el mapa en un punto del mundo SVG
       function focusWorldPoint(wx, wy, targetScale) {
         const vw = viewport.clientWidth || window.innerWidth;
         const vh = viewport.clientHeight || window.innerHeight;
-        state.scale = clamp(targetScale || state.scale, MIN_SCALE, MAX_SCALE);
+        state.scale = clamp(targetScale || state.scale, getMinScale(), MAX_SCALE);
         state.tx = vw * 0.5 - wx * state.scale;
-        state.ty = vh * 0.42 - wy * state.scale;
+        state.ty = vh * 0.44 - wy * state.scale;
         applyTransform();
       }
 
-      // Zoom centrado en el centro de la pantalla
       function zoomBy(factor) {
         const vw = viewport.clientWidth || window.innerWidth;
         const vh = viewport.clientHeight || window.innerHeight;
@@ -773,80 +822,259 @@
         const cy = vh * 0.45;
         const worldX = (cx - state.tx) / state.scale;
         const worldY = (cy - state.ty) / state.scale;
-        const nextScale = clamp(state.scale * factor, MIN_SCALE, MAX_SCALE);
-        state.scale = nextScale;
-        state.tx = cx - worldX * nextScale;
-        state.ty = cy - worldY * nextScale;
+        state.scale = clamp(state.scale * factor, getMinScale(), MAX_SCALE);
+        state.tx = cx - worldX * state.scale;
+        state.ty = cy - worldY * state.scale;
         applyTransform();
       }
 
-      // Renderiza los 7 pines interactivos y sus burbujas de tiempo desde Mazunte
+      // Nubes
+      const CLOUDS = [
+        { x: 240, y: 66, speed: 8, scale: 1.0, el: null },
+        { x: 960, y: 54, speed: 6.5, scale: 0.9, el: null },
+        { x: 1680, y: 74, speed: 8.8, scale: 1.05, el: null },
+        { x: 2240, y: 58, speed: 7, scale: 0.85, el: null }
+      ];
+
+      function initClouds() {
+        const svgNS = 'http://www.w3.org/2000/svg';
+        cloudsLayer.innerHTML = '';
+        CLOUDS.forEach((c) => {
+          const g = document.createElementNS(svgNS, 'g');
+          g.setAttribute('opacity', '0.88');
+          g.setAttribute('filter', 'url(#softShadow)');
+          g.innerHTML = `
+            <path d="M -42 12 C -54 12 -60 4 -56 -3 C -53 -10 -44 -11 -39 -8 C -36 -20 -22 -25 -11 -19 C -3 -27 14 -26 21 -16 C 32 -18 42 -11 43 -1 C 51 1 54 12 44 12 Z"
+                  fill="#FFFDF8" stroke="#173E44" stroke-width="2.1" stroke-linejoin="round" />
+          `;
+          cloudsLayer.appendChild(g);
+          c.el = g;
+        });
+      }
+
+      // Fauna marina
+      const MARINE_CREATURES = [
+        { type: 'turtle', y: 725, speed: 34, dir: 1, phaseOffset: 0, el: null },
+        { type: 'manta', y: 830, speed: 38, dir: -1, phaseOffset: 8, el: null },
+        { type: 'turtle', y: 925, speed: 30, dir: 1, phaseOffset: 16, el: null },
+        { type: 'manta', y: 650, speed: 36, dir: -1, phaseOffset: 24, el: null }
+      ];
+
+      function createCreatureSVG(type) {
+        const svgNS = 'http://www.w3.org/2000/svg';
+        const g = document.createElementNS(svgNS, 'g');
+        if (type === 'turtle') {
+          g.innerHTML = `
+            <ellipse cx="0" cy="0" rx="23" ry="15" fill="#4B9B6E" stroke="#173E44" stroke-width="2.3" />
+            <ellipse cx="-1" cy="0" rx="14" ry="8.5" fill="#78C698" stroke="#173E44" stroke-width="1.6" />
+            <circle cx="25" cy="-2" r="7" fill="#5CB080" stroke="#173E44" stroke-width="2" />
+            <circle cx="27" cy="-3.5" r="1.7" fill="#173E44" />
+            <path d="M -8 -12 Q -19 -25 -25 -17 Q -19 -11 -12 -10 Z" fill="#5CB080" stroke="#173E44" stroke-width="1.8" />
+            <path d="M -8 12 Q -19 25 -25 17 Q -19 11 -12 10 Z" fill="#5CB080" stroke="#173E44" stroke-width="1.8" />
+          `;
+        } else {
+          g.innerHTML = `
+            <path d="M 25 0 C 12 -6 -4 -23 -19 -25 C -11 -10 -13 -3 -29 0 C -13 3 -11 10 -19 25 C -4 23 12 6 25 0 Z"
+                  fill="#3B6E8C" stroke="#173E44" stroke-width="2.3" stroke-linejoin="round" />
+            <path d="M 15 0 C 6 -3 -4 -12 -12 -14 C -8 -6 -8 -2 -16 0 C -8 2 -8 6 -12 14 C -4 12 6 3 15 0 Z"
+                  fill="#77B5D4" opacity="0.72" />
+            <circle cx="18" cy="-2.5" r="1.6" fill="#FFF9ED" />
+          `;
+        }
+        return g;
+      }
+
+      function initMarineLife() {
+        marineLifeLayer.innerHTML = '';
+        MARINE_CREATURES.forEach((c) => {
+          const el = createCreatureSVG(c.type);
+          el.setAttribute('opacity', '0');
+          marineLifeLayer.appendChild(el);
+          c.el = el;
+        });
+      }
+
+      // Vehículos siguiendo la tangente de la carretera
+      let highwayPathEl = null;
+      let highwayLength = 0;
+
+      const VEHICLES = [
+        { kind: 'taxi', progress: 0.12, speed: 0.015, el: null },
+        { kind: 'redilas', progress: 0.36, speed: 0.012, el: null },
+        { kind: 'taxi', progress: 0.64, speed: 0.016, el: null },
+        { kind: 'redilas', progress: 0.86, speed: 0.013, el: null }
+      ];
+
+      function createVehicleSVG(kind) {
+        const svgNS = 'http://www.w3.org/2000/svg';
+        const g = document.createElementNS(svgNS, 'g');
+        g.setAttribute('filter', 'url(#softShadow)');
+        if (kind === 'taxi') {
+          g.innerHTML = `
+            <rect x="-18" y="-8" width="36" height="13" rx="4" fill="#FFFFFF" stroke="#173E44" stroke-width="2" />
+            <path d="M -9 -8 L -5 -15 L 7 -15 L 11 -8 Z" fill="#FFFFFF" stroke="#173E44" stroke-width="1.8" stroke-linejoin="round" />
+            <rect x="-16" y="-2" width="32" height="4" fill="#6E1D2B" />
+            <circle cx="-11" cy="6" r="4" fill="#173E44" />
+            <circle cx="11" cy="6" r="4" fill="#173E44" />
+          `;
+        } else {
+          g.innerHTML = `
+            <rect x="-22" y="-12" width="26" height="17" rx="2" fill="#FFFFFF" stroke="#173E44" stroke-width="2" />
+            <line x1="-16" y1="-12" x2="-16" y2="5" stroke="#173E44" stroke-width="1.6" />
+            <line x1="-10" y1="-12" x2="-10" y2="5" stroke="#173E44" stroke-width="1.6" />
+            <line x1="-4" y1="-12" x2="-4" y2="5" stroke="#173E44" stroke-width="1.6" />
+            <line x1="-22" y1="-6" x2="4" y2="-6" stroke="#173E44" stroke-width="1.5" />
+            <path d="M 4 -9 L 18 -9 L 22 -2 L 22 5 L 4 5 Z" fill="#1E6BB8" stroke="#173E44" stroke-width="2" stroke-linejoin="round" />
+            <circle cx="-13" cy="6" r="4" fill="#173E44" />
+            <circle cx="14" cy="6" r="4" fill="#173E44" />
+          `;
+        }
+        return g;
+      }
+
+      function initVehicles() {
+        highwayPathEl = document.getElementById('coastHighwayMain');
+        highwayLength = highwayPathEl.getTotalLength();
+        vehiclesLayer.innerHTML = '';
+        VEHICLES.forEach((v) => {
+          const el = createVehicleSVG(v.kind);
+          vehiclesLayer.appendChild(el);
+          v.el = el;
+        });
+      }
+
+      let lastFrameTime = performance.now();
+      let elapsedSeconds = 0;
+
+      function updateAnimations(now) {
+        const dt = Math.min(0.1, (now - lastFrameTime) / 1000);
+        lastFrameTime = now;
+        elapsedSeconds += dt;
+
+        CLOUDS.forEach((c) => {
+          c.x += c.speed * dt;
+          if (c.x > MAP_WIDTH + 90) c.x = -90;
+          if (c.el) {
+            c.el.setAttribute('transform', `translate(${c.x.toFixed(1)}, ${c.y}) scale(${c.scale})`);
+          }
+        });
+
+        const cycleDuration = 34;
+        MARINE_CREATURES.forEach((m) => {
+          const t = (elapsedSeconds + m.phaseOffset) % cycleDuration;
+          const activeWindow = 14;
+          if (t <= activeWindow && m.el) {
+            const progress = t / activeWindow;
+            const fade = Math.min(1, progress * 6, (1 - progress) * 6);
+            const xPos =
+              m.dir === 1
+                ? -90 + progress * (MAP_WIDTH + 180)
+                : MAP_WIDTH + 90 - progress * (MAP_WIDTH + 180);
+            const yWave = m.y + Math.sin(elapsedSeconds * 1.4 + m.phaseOffset) * 10;
+            const flipX = m.dir === 1 ? 1 : -1;
+            m.el.setAttribute('opacity', (Math.max(0, fade) * 0.88).toFixed(2));
+            m.el.setAttribute('transform', `translate(${xPos.toFixed(1)}, ${yWave.toFixed(1)}) scale(${flipX}, 1)`);
+          } else if (m.el) {
+            m.el.setAttribute('opacity', '0');
+          }
+        });
+
+        if (highwayPathEl && highwayLength > 0) {
+          VEHICLES.forEach((v) => {
+            v.progress = (v.progress + v.speed * dt) % 1;
+            const dist = v.progress * highwayLength;
+            const pt = highwayPathEl.getPointAtLength(dist);
+            const nextPt = highwayPathEl.getPointAtLength(Math.min(highwayLength, dist + 2));
+            const prevPt = highwayPathEl.getPointAtLength(Math.max(0, dist - 2));
+            const angleDeg = (Math.atan2(nextPt.y - prevPt.y, nextPt.x - prevPt.x) * 180) / Math.PI;
+            if (v.el) {
+              v.el.setAttribute(
+                'transform',
+                `translate(${pt.x.toFixed(1)}, ${(pt.y - 4).toFixed(1)}) rotate(${angleDeg.toFixed(1)})`
+              );
+            }
+          });
+        }
+
+        requestAnimationFrame(updateAnimations);
+      }
+
+      function applyPinSelectionVisuals(selectedIndex) {
+        const pinGroups = pinsLayer.querySelectorAll('.map-pin');
+        pinGroups.forEach((g, idx) => {
+          const isSel = idx === selectedIndex;
+          g.classList.toggle('is-selected', isSel);
+          const place = PLACES[idx];
+          const scaleVal = isSel ? 1.08 : 1;
+          g.setAttribute('transform', `translate(${place.x}, ${place.y}) scale(${scaleVal})`);
+          const calloutEl = g.querySelector('.pin-time-callout');
+          if (calloutEl) {
+            calloutEl.setAttribute('opacity', isSel ? '1' : '0');
+          }
+        });
+
+        const cards = carousel.querySelectorAll('button[data-index]');
+        cards.forEach((card, idx) => {
+          const isSel = idx === selectedIndex;
+          card.className = `shrink-0 w-56 sm:w-64 text-left rounded-2xl p-3 border-2 border-[#173E44] transition flex flex-col justify-between ${
+            isSel
+              ? 'bg-[#F7C744] shadow-[0_4px_0_#173E44] -translate-y-0.5'
+              : 'bg-[#FFF9ED]/95 hover:bg-[#FFFDF8] shadow-[0_3px_0_#173E44]'
+          }`;
+          card.setAttribute('aria-pressed', String(isSel));
+        });
+      }
+
+      // Renderizar los 8 pines (incluyendo #5 San Agustinillo a la derecha de Mazunte)
       function renderPins() {
         pinsLayer.innerHTML = '';
         const svgNS = 'http://www.w3.org/2000/svg';
 
         PLACES.forEach((place, idx) => {
+          const isSel = idx === state.activeIndex;
           const g = document.createElementNS(svgNS, 'g');
-          g.setAttribute('class', `map-pin ${idx === state.activeIndex ? 'is-selected' : ''}`);
-          g.setAttribute('transform', `translate(${place.x}, ${place.y})`);
+          g.setAttribute('class', `map-pin ${isSel ? 'is-selected' : ''}`);
+          g.setAttribute('transform', `translate(${place.x}, ${place.y}) scale(${isSel ? 1.08 : 1})`);
           g.setAttribute('role', 'button');
           g.setAttribute('tabindex', '0');
-          g.setAttribute('aria-label', `${place.title} - ${place.pinTimeSummary}`);
+          g.setAttribute('aria-label', `${place.num}. ${place.title} - ${place.pinTimeSummary}`);
           g.dataset.index = String(idx);
 
-          // Anillo pulsante para el punto de partida (Mazunte)
-          if (place.isOrigin) {
-            const originRing = document.createElementNS(svgNS, 'circle');
-            originRing.setAttribute('cx', '0');
-            originRing.setAttribute('cy', '-28');
-            originRing.setAttribute('r', '30');
-            originRing.setAttribute('fill', '#F7C744');
-            originRing.setAttribute('fill-opacity', '0.35');
-            originRing.setAttribute('stroke', '#1E474D');
-            originRing.setAttribute('stroke-width', '2');
-            originRing.setAttribute('stroke-dasharray', '5 4');
-            g.appendChild(originRing);
-          }
-
-          // Gotero / pin principal
           const pinBody = document.createElementNS(svgNS, 'g');
           pinBody.setAttribute('filter', 'url(#pinDropShadow)');
-          const fillColor = place.isOrigin ? '#F7C744' : '#E96B4A';
           pinBody.innerHTML = `
-            <path d="M 0 0 C -18 -20 -25 -34 -25 -44 A 25 25 0 1 1 25 -44 C 25 -34 18 -20 0 0 Z"
-                  fill="${fillColor}" stroke="#1E474D" stroke-width="2.8" stroke-linejoin="round" />
-            <circle cx="0" cy="-44" r="15" fill="#FFF9ED" stroke="#1E474D" stroke-width="2.2" />
-            <text x="0" y="-38.5" text-anchor="middle" font-size="15">${place.emoji}</text>
+            <circle class="pin-focus-ring" cx="0" cy="-45" r="32" fill="none" stroke="#F7C744" stroke-width="4" opacity="0" />
+            <path d="M 0 0 C -19 -21 -26 -35 -26 -45 A 26 26 0 1 1 26 -45 C 26 -35 19 -21 0 0 Z"
+                  fill="#E86340" stroke="#173E44" stroke-width="2.8" stroke-linejoin="round" />
+            <circle cx="0" cy="-45" r="16" fill="#FFF9ED" stroke="#173E44" stroke-width="2.2" />
+            <text x="0" y="-39" text-anchor="middle" font-size="16">${place.emoji}</text>
           `;
           g.appendChild(pinBody);
 
-          // Etiqueta inferior con número y nombre corto
-          const pillWidth = Math.max(108, place.shortName.length * 7.8 + 34);
+          const pillWidth = Math.max(156, place.shortName.length * 10 + 48);
           const pillGroup = document.createElementNS(svgNS, 'g');
-          pillGroup.setAttribute('transform', 'translate(0, 12)');
+          pillGroup.setAttribute('transform', 'translate(0, 14)');
           pillGroup.setAttribute('filter', 'url(#softShadow)');
           pillGroup.innerHTML = `
-            <rect x="${-pillWidth / 2}" y="0" width="${pillWidth}" height="24" rx="12"
-                  fill="#FFF9ED" stroke="#1E474D" stroke-width="2.2" />
-            <text x="0" y="16" text-anchor="middle" fill="#1E474D" font-size="11.5" font-weight="800">
+            <rect x="${-pillWidth / 2}" y="0" width="${pillWidth}" height="32" rx="16"
+                  fill="#FFF9ED" stroke="#173E44" stroke-width="2.6" />
+            <text x="0" y="21" text-anchor="middle" fill="#173E44" font-size="14" font-weight="800">
               ${place.num}. ${place.shortName}
             </text>
           `;
           g.appendChild(pillGroup);
 
-          // Burbuja superior con el tiempo de llegada desde Mazunte al seleccionar o pasar el cursor
-          const calloutW = Math.max(166, place.pinTimeSummary.length * 7.1 + 28);
-          const calloutY = place.isOrigin ? -96 : -84;
+          const calloutW = Math.max(210, place.pinTimeSummary.length * 8.2 + 36);
           const calloutGroup = document.createElementNS(svgNS, 'g');
           calloutGroup.setAttribute('class', 'pin-time-callout');
-          calloutGroup.setAttribute('transform', `translate(0, ${calloutY})`);
-          calloutGroup.setAttribute('opacity', idx === state.activeIndex ? '1' : '0');
+          calloutGroup.setAttribute('transform', 'translate(0, -88)');
+          calloutGroup.setAttribute('opacity', isSel ? '1' : '0');
           calloutGroup.setAttribute('filter', 'url(#pinDropShadow)');
           calloutGroup.innerHTML = `
-            <rect x="${-calloutW / 2}" y="-14" width="${calloutW}" height="26" rx="13"
-                  fill="#1E474D" stroke="#F7C744" stroke-width="2.2" />
-            <polygon points="-6,12 6,12 0,18" fill="#F7C744" />
-            <text x="0" y="3" text-anchor="middle" fill="#FFF9ED" font-size="10.5" font-weight="800">
+            <rect x="${-calloutW / 2}" y="-16" width="${calloutW}" height="30" rx="15"
+                  fill="#173E44" stroke="#F7C744" stroke-width="2.4" />
+            <polygon points="-7,14 7,14 0,21" fill="#F7C744" />
+            <text x="0" y="4" text-anchor="middle" fill="#FFF9ED" font-size="12.5" font-weight="800">
               ⏱️ ${place.pinTimeSummary}
             </text>
           `;
@@ -855,13 +1083,11 @@
           g.addEventListener('mouseenter', () => {
             calloutGroup.setAttribute('opacity', '1');
           });
-
           g.addEventListener('mouseleave', () => {
             if (idx !== state.activeIndex) {
               calloutGroup.setAttribute('opacity', '0');
             }
           });
-
           g.addEventListener('keydown', (ev) => {
             if (ev.key === 'Enter' || ev.key === ' ') {
               ev.preventDefault();
@@ -873,7 +1099,6 @@
         });
       }
 
-      // Renderiza el carrusel inferior de tarjetas
       function renderCarousel() {
         carousel.innerHTML = '';
 
@@ -881,27 +1106,29 @@
           const isSelected = idx === state.activeIndex;
           const card = document.createElement('button');
           card.type = 'button';
-          card.className = `snap-start shrink-0 w-48 sm:w-56 text-left rounded-2xl p-2.5 border-2 border-[#1E474D] transition flex flex-col justify-between ${
+          card.dataset.index = String(idx);
+          card.setAttribute('aria-pressed', String(isSelected));
+          card.className = `shrink-0 w-56 sm:w-64 text-left rounded-2xl p-3 border-2 border-[#173E44] transition flex flex-col justify-between ${
             isSelected
-              ? 'bg-[#F7C744] shadow-[0_4px_0_#1E474D] -translate-y-0.5'
-              : 'bg-[#FFF9ED]/95 hover:bg-[#FFFDF8] shadow-[0_3px_0_#1E474D]'
+              ? 'bg-[#F7C744] shadow-[0_4px_0_#173E44] -translate-y-0.5'
+              : 'bg-[#FFF9ED]/95 hover:bg-[#FFFDF8] shadow-[0_3px_0_#173E44]'
           }`;
 
           card.innerHTML = `
             <div class="flex items-center justify-between gap-1.5">
-              <span class="text-xs font-extrabold px-2 py-0.5 rounded-full bg-[#1E474D] text-[#FFF9ED]">
+              <span class="text-xs sm:text-sm font-extrabold px-2.5 py-0.5 rounded-full bg-[#173E44] text-[#FFF9ED]">
                 ${place.num}. ${place.emoji}
               </span>
               ${
                 place.rating
-                  ? `<span class="text-[11px] font-extrabold text-[#1E474D]">★ ${place.rating}</span>`
-                  : `<span class="text-[10px] font-bold text-[#2E5A61]">${place.isOrigin ? 'Origen' : 'Ruta'}</span>`
+                  ? `<span class="text-xs sm:text-sm font-extrabold text-[#173E44]">★ ${place.rating}</span>`
+                  : `<span class="text-xs font-bold text-[#2B5860]">Ruta</span>`
               }
             </div>
-            <div class="mt-1.5 font-display text-sm font-bold text-[#1E474D] truncate">
+            <div class="mt-1.5 font-display text-base sm:text-lg font-bold text-[#173E44] truncate">
               ${place.shortName}
             </div>
-            <div class="mt-0.5 text-[11px] font-bold text-[#C84A29] truncate">
+            <div class="mt-0.5 text-xs sm:text-sm font-extrabold text-[#C44625] truncate">
               ⏱️ ${place.pinTimeSummary}
             </div>
           `;
@@ -914,21 +1141,12 @@
         });
       }
 
-      // Actualiza selección visual, centra en el mapa y abre opcionalmente la ventana emergente
       function selectPlace(index, centerMap, openPopup) {
         if (index < 0 || index >= PLACES.length) return;
         state.activeIndex = index;
         const place = PLACES[index];
 
-        document.querySelectorAll('.map-pin').forEach((pinEl, idx) => {
-          pinEl.classList.toggle('is-selected', idx === index);
-          const calloutEl = pinEl.querySelector('.pin-time-callout');
-          if (calloutEl) {
-            calloutEl.setAttribute('opacity', idx === index ? '1' : '0');
-          }
-        });
-
-        renderCarousel();
+        applyPinSelectionVisuals(index);
 
         const activeCard = carousel.children[index];
         if (activeCard) {
@@ -936,7 +1154,7 @@
         }
 
         if (centerMap) {
-          const targetScale = Math.max(state.scale, 0.92);
+          const targetScale = Math.max(state.scale, 0.78);
           focusWorldPoint(place.x, place.y - 30, targetScale);
         }
 
@@ -945,10 +1163,11 @@
         }
       }
 
-      // Rellena y muestra la ventana emergente con toda la información del destino
       function openDetailModal(index) {
         const place = PLACES[index];
         if (!place) return;
+
+        lastFocusedElement = document.activeElement;
 
         document.getElementById('modalBadge').textContent = place.category;
 
@@ -978,33 +1197,33 @@
         document.getElementById('modalCounter').textContent = `${index + 1} / ${PLACES.length}`;
 
         document.getElementById('modalBody').scrollTop = 0;
-
         state.isModalOpen = true;
         modalBackdrop.classList.remove('hidden');
+        closeModalBtn.focus();
       }
 
       function closeDetailModal() {
         state.isModalOpen = false;
         modalBackdrop.classList.add('hidden');
+        if (lastFocusedElement && typeof lastFocusedElement.focus === 'function') {
+          lastFocusedElement.focus();
+          lastFocusedElement = null;
+        }
       }
 
-      // Manejo unificado de Pointer Events para paneo con 1 dedo/ratón y pellizco (pinch-to-zoom) con 2 dedos
       function getPointerDistance(p1, p2) {
-        const dx = p1.x - p2.x;
-        const dy = p1.y - p2.y;
-        return Math.hypot(dx, dy);
+        return Math.hypot(p1.x - p2.x, p1.y - p2.y);
       }
 
       function getPointerMidpoint(p1, p2) {
-        return {
-          x: (p1.x + p2.x) * 0.5,
-          y: (p1.y + p2.y) * 0.5
-        };
+        return { x: (p1.x + p2.x) * 0.5, y: (p1.y + p2.y) * 0.5 };
       }
 
       viewport.addEventListener('pointerdown', (e) => {
         if (state.isModalOpen) return;
-        viewport.setPointerCapture(e.pointerId);
+        try {
+          viewport.setPointerCapture(e.pointerId);
+        } catch (_) {}
         state.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
 
         if (state.pointers.size === 1) {
@@ -1040,7 +1259,7 @@
           const pts = Array.from(state.pointers.values());
           const dist = Math.max(10, getPointerDistance(pts[0], pts[1]));
           const mid = getPointerMidpoint(pts[0], pts[1]);
-          const nextScale = clamp(state.pinchStartScale * (dist / state.pinchStartDist), MIN_SCALE, MAX_SCALE);
+          const nextScale = clamp(state.pinchStartScale * (dist / state.pinchStartDist), getMinScale(), MAX_SCALE);
           state.scale = nextScale;
           state.tx = mid.x - state.pinchWorldX * nextScale;
           state.ty = mid.y - state.pinchWorldY * nextScale;
@@ -1053,9 +1272,11 @@
         const targetPin = wasTap && e.target && e.target.closest ? e.target.closest('.map-pin') : null;
 
         state.pointers.delete(e.pointerId);
-        if (viewport.hasPointerCapture(e.pointerId)) {
-          viewport.releasePointerCapture(e.pointerId);
-        }
+        try {
+          if (viewport.hasPointerCapture(e.pointerId)) {
+            viewport.releasePointerCapture(e.pointerId);
+          }
+        } catch (_) {}
 
         if (state.pointers.size < 2) {
           state.pinchStartDist = 0;
@@ -1075,15 +1296,13 @@
         }
 
         if (targetPin && targetPin.dataset.index !== undefined) {
-          const idx = Number(targetPin.dataset.index);
-          selectPlace(idx, true, true);
+          selectPlace(Number(targetPin.dataset.index), true, true);
         }
       }
 
       viewport.addEventListener('pointerup', handlePointerEnd);
       viewport.addEventListener('pointercancel', handlePointerEnd);
 
-      // Zoom con rueda del ratón en escritorio
       viewport.addEventListener(
         'wheel',
         (e) => {
@@ -1092,34 +1311,34 @@
           const factor = e.deltaY < 0 ? 1.14 : 0.88;
           const worldX = (e.clientX - state.tx) / state.scale;
           const worldY = (e.clientY - state.ty) / state.scale;
-          const nextScale = clamp(state.scale * factor, MIN_SCALE, MAX_SCALE);
-          state.scale = nextScale;
-          state.tx = e.clientX - worldX * nextScale;
-          state.ty = e.clientY - worldY * nextScale;
+          state.scale = clamp(state.scale * factor, getMinScale(), MAX_SCALE);
+          state.tx = e.clientX - worldX * state.scale;
+          state.ty = e.clientY - worldY * state.scale;
           applyTransform();
         },
         { passive: false }
       );
 
-      // Controles superiores y ventana emergente
-      document.getElementById('zoomInBtn').addEventListener('click', () => zoomBy(1.22));
+      document.getElementById('zoomInBtn').addEventListener('click', () => zoomBy(1.2));
       document.getElementById('zoomOutBtn').addEventListener('click', () => zoomBy(0.82));
       document.getElementById('resetViewBtn').addEventListener('click', () => {
-        const mazunte = PLACES[2];
-        const initialScale = window.innerWidth < 640 ? 0.68 : 0.88;
-        focusWorldPoint(mazunte.x, mazunte.y - 20, initialScale);
+        const defaultScale = Math.max(getMinScale(), window.innerWidth < 640 ? 0.62 : 0.76);
+        focusWorldPoint(MAZUNTE_ANCHOR.x, MAZUNTE_ANCHOR.y - 20, defaultScale);
       });
 
-      document.getElementById('closeModalBtn').addEventListener('click', closeDetailModal);
+      document.getElementById('scrollCarouselLeftBtn').addEventListener('click', () => {
+        carousel.scrollBy({ left: -280, behavior: 'smooth' });
+      });
+
+      document.getElementById('scrollCarouselRightBtn').addEventListener('click', () => {
+        carousel.scrollBy({ left: 280, behavior: 'smooth' });
+      });
+
+      closeModalBtn.addEventListener('click', closeDetailModal);
       modalBackdrop.addEventListener('click', (e) => {
-        if (e.target === modalBackdrop) {
-          closeDetailModal();
-        }
+        if (e.target === modalBackdrop) closeDetailModal();
       });
-
-      modalCard.addEventListener('click', (e) => {
-        e.stopPropagation();
-      });
+      modalCard.addEventListener('click', (e) => e.stopPropagation());
 
       document.getElementById('prevPlaceBtn').addEventListener('click', () => {
         const prevIdx = (state.activeIndex - 1 + PLACES.length) % PLACES.length;
@@ -1132,20 +1351,32 @@
       });
 
       document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && state.isModalOpen) {
-          closeDetailModal();
-        }
+        if (e.key === 'Escape' && state.isModalOpen) closeDetailModal();
       });
 
       window.addEventListener('resize', applyTransform);
 
       // Inicialización
+      initClouds();
+      initMarineLife();
+      initVehicles();
       renderPins();
       renderCarousel();
-      const mazunte = PLACES[2];
-      const startScale = window.innerWidth < 640 ? 0.68 : 0.88;
-      focusWorldPoint(mazunte.x, mazunte.y - 20, startScale);
+
+      const startScale = Math.max(getMinScale(), window.innerWidth < 640 ? 0.62 : 0.76);
+      focusWorldPoint(MAZUNTE_ANCHOR.x, MAZUNTE_ANCHOR.y - 20, startScale);
+
+      requestAnimationFrame(updateAnimations);
     })();
   </script>
 </body>
 </html>
+```[cite: 1]
+
+---
+
+### Resumen de cambios aplicados
+
+* **Pin de San Agustinillo (`#5`)**: Confirmado y mantenido en la primera playa a la derecha de Mazunte (`x: 1555, y: 410`), separando la ilustración del surfista a `x: 1642, y: 422` para evitar encimamientos visuales[cite: 1].
+* **SVG y animaciones**: Se corrigió el patrón repetitivo `#wavePattern` para que las ondas enlacen sin cortes, se añadió rotación tangencial a los vehículos sobre `#coastHighwayMain` y se aplicó el escalado de selección directamente en el atributo `transform` del `<g>` SVG en lugar de depender de transformaciones CSS en elementos SVG[cite: 1].
+* **Rendimiento y accesibilidad**: Se optimizó `applyPinSelectionVisuals()` para actualizar estados sin destruir el carrusel en cada selección, se añadieron manejadores para los botones de zoom/reinicio y se gestionó el foco al abrir y cerrar la ventana modal[cite: 1].
